@@ -14,15 +14,15 @@
 <h2>Que veux-tu faire ?</h2>
 
 <ul>
-    <li><a href="{{ url_for('game') }}">🎮 Lancer une partie</a></li>
-    <li><a href="{{ url_for('cocktails') }}">🍹 Rechercher un cocktail</a></li>
-    <li><a href="{{ url_for('scores') }}">🏆 Voir les scores</a></li>
-    <li><a href="{{ url_for('login') }}">🔐 Se connecter</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/jeu.html">🎮 Lancer une partie</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/cocktails.html">🍹 Rechercher un cocktail</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/scores.html">🏆 Voir les scores</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/login.html">🔐 Se connecter</a></li>
 </ul>
 
 <h2>Choix de la difficulté</h2>
 
-<form method="POST" action="{{ url_for('game') }}">
+<form method="POST" action="MSI-Projet-Alcool/templates/jeu.html">
     <label for="difficulty">Sélectionne une difficulté :</label>
     <select id="difficulty" name="difficulty">
         <option value="easy">Facile</option>

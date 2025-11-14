@@ -1,8 +1,9 @@
 import sqlite3 as sq
 import bd
 import requests
+import random
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 from forms import CocktailForm
 
 # --- Connexion à la base ---
@@ -11,6 +12,20 @@ cur = con.cursor()
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'dev'  # clé secrète pour les formulaires
+
+API_URL = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
+
+
+def get_random_cocktail():
+    response = requests.get(API_URL)
+    data = response.json()
+    return data['drinks'][0]
+
+
+# --- Page d'accueil ---
+@app.route('/')
+def index():
+    return render_template('index.html')
 
 
 # --- Page recherche de cocktails (API TheCocktailDB) ---
@@ -26,7 +41,7 @@ def cocktails():
         response = requests.get(url, params={"s": query})
         data = response.json()
 
-        if data["drinks"]:
+        if data.get("drinks"):
             cocktails = data["drinks"]
         else:
             error = "Aucun cocktail trouvé."
@@ -34,7 +49,7 @@ def cocktails():
     return render_template("cocktails.html", form=form, cocktails=cocktails, error=error)
 
 
-# --- Page base de données / scores ---
+# --- Page base de données / scores (brut depuis la table) ---
 @app.route('/db', methods=['GET'])
 def db_page():
     bd.creaBD(cur)
@@ -46,29 +61,45 @@ def db_page():
     return render_template('bd.html', scores=scores)
 
 
-# --- Page avec le formulaire (jeu / test ingrédient) ---
+# --- Page avec le formulaire simple (test ingrédient) ---
 @app.route('/jeu', methods=['GET', 'POST'])
 def jeu():
     message = None
 
     if request.method == 'POST':
-        # Récupère ce que l'utilisateur a écrit dans le champ "ingredient"
         ingredient_saisi = request.form.get('ingredient', '')
 
-        # Logique très simple pour tester (tu changeras plus tard)
+        # Logique très simple pour tester (à améliorer plus tard)
         if ingredient_saisi.lower() == 'rhum':
             message = "Bon ingrédient !"
         else:
             message = "Mauvais ingrédient."
 
-    # On affiche la page HTML avec le formulaire
     return render_template('formulaire.html', message=message)
 
 
-# --- Page d'accueil simple ---
-@app.route('/')
-def hello():
-    return 'Hello World!'
+# --- Page de jeu principale (cocktail aléatoire) ---
+@app.route('/game')
+def game():
+    cocktail = get_random_cocktail()
+    # On récupère les ingrédients non nuls
+    ingredients = [
+        cocktail[f"strIngredient{i}"]
+        for i in range(1, 16)
+        if cocktail.get(f"strIngredient{i}")
+    ]
+    return render_template('game.html', cocktail=cocktail, ingredients=ingredients)
+
+
+# --- Page tableau des scores (vue propre) ---
+@app.route('/score')
+def score():
+    # Tu pourras ici réutiliser la BDD pour envoyer les scores
+    # Exemple plus tard :
+    # cur.execute("SELECT joueur, score, cocktail, date FROM tableau_des_scores")
+    # scores = cur.fetchall()
+    # return render_template('tableauScore.html', scores=scores)
+    return render_template('score.html')
 
 
 if __name__ == "__main__":

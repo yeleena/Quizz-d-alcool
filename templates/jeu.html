@@ -1,23 +1,28 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Jeu cocktail</title>
+   <meta charset="UTF-8">
+   <title>Jeu cocktail</title>
 </head>
 <body>
 
-    <h1>Jeu du cocktail</h1>
 
-    {% if message %}
-        <p>{{ message }}</p>
-    {% endif %}
+   <h1>Jeu du cocktail</h1>
 
-    <form method="POST">
-        <label for="ingredient">Propose un ingrédient :</label>
-        <input type="text" id="ingredient" name="ingredient" required>
 
-        <button type="submit">Valider</button>
-    </form>
+   {% if message %}
+       <p>{{ message }}</p>
+   {% endif %}
+
+
+   <form method="POST">
+       <label for="ingredient">Propose un ingrédient :</label>
+       <input type="text" id="ingredient" name="ingredient" required>
+
+
+       <button type="submit">Valider</button>
+   </form>
+
 
 </body>
 </html>
