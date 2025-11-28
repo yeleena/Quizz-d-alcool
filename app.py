@@ -92,7 +92,6 @@ def jeu():
 
     return render_template('formulaire.html', message=message)
 
-
 # --- Page de jeu principale (cocktail aléatoire) ---
 @app.route('/game')
 def game():
@@ -104,18 +103,6 @@ def game():
         if cocktail.get(f"strIngredient{i}")
     ]
     return render_template('game.html', cocktail=cocktail, ingredients=ingredients)
-
-
-# --- Page tableau des scores (vue propre) ---
-@app.route('/score')
-def score():
-    # Tu pourras ici réutiliser la BDD pour envoyer les scores
-    # Exemple plus tard :
-    # cur.execute("SELECT joueur, score, cocktail, date FROM tableau_des_scores")
-    # scores = cur.fetchall()
-    # return render_template('tableauScore.html', scores=scores)
-    return render_template('score.html')
-
 
 if __name__ == "__main__":
     app.run(debug=True)
