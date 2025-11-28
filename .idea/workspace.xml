@@ -7,7 +7,6 @@
     <list default="true" id="0150d6ec-4a78-4832-aacd-1634bf20062c" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -117,7 +116,7 @@
       <workItem from="1760706690077" duration="4000" />
       <workItem from="1760706700343" duration="1455000" />
       <workItem from="1763122822089" duration="9000" />
-      <workItem from="1764315770188" duration="2058000" />
+      <workItem from="1764315770188" duration="3060000" />
     </task>
     <servers />
   </component>
