@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+
+<h1>Bienvenue sur Cocktail Game 🍸</h1>
+
+<p>
+    Devine les ingrédients des cocktails !  
+    Tu peux commencer une partie, rechercher des cocktails ou voir le tableau des scores.
+</p>
+
+<h2>Que veux-tu faire ?</h2>
+
+<ul>
+    <li><a href="MSI-Projet-Alcool/templates/jeu.html">🎮 Lancer une partie</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/cocktails.html">🍹 Rechercher un cocktail</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/scores.html">🏆 Voir les scores</a></li>
+    <li><a href="MSI-Projet-Alcool/templates/login.html">🔐 Se connecter</a></li>
+</ul>
+
+<h2>Choix de la difficulté</h2>
+
+<form method="POST" action="MSI-Projet-Alcool/templates/jeu.html">
+    <label for="difficulty">Sélectionne une difficulté :</label>
+    <select id="difficulty" name="difficulty">
+        <option value="easy">Facile</option>
+        <option value="medium">Moyenne</option>
+        <option value="hard">Difficile</option>
+    </select>
+
+    <button type="submit">Commencer</button>
+</form>
+
+{% endblock %}

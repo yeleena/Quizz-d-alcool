@@ -2,7 +2,11 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/Projet.iml" filepath="$PROJECT_DIR$/Projet.iml" />
+      <module fileurl="file://$PROJECT_DIR$/static/css/css.iml" filepath="$PROJECT_DIR$/static/css/css.iml" />
+      <module fileurl="file://$PROJECT_DIR$/static/omg/img.iml" filepath="$PROJECT_DIR$/static/omg/img.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/msi-projet-alcool.iml" filepath="$PROJECT_DIR$/.idea/msi-projet-alcool.iml" />
+      <module fileurl="file://$PROJECT_DIR$/static/static.iml" filepath="$PROJECT_DIR$/static/static.iml" />
+      <module fileurl="file://$PROJECT_DIR$/static/templates/templates.iml" filepath="$PROJECT_DIR$/static/templates/templates.iml" />
     </modules>
   </component>
 </project>
