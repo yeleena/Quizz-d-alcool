@@ -1,28 +1,38 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-   <meta charset="UTF-8">
-   <title>Jeu cocktail</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <title>Quiz Cocktail</title>
 </head>
-<body>
+<body class="section">
+    <div class="container">
 
+        <h1 class="title">Cocktail {{ index }}/10</h1>
 
-   <h1>Jeu du cocktail</h1>
+        <div class="box">
+            <h2 class="subtitle">{{ cocktail.strDrink }}</h2>
 
+            <figure class="image is-128x128">
+                <img src="{{ cocktail.strDrinkThumb }}">
+            </figure>
 
-   {% if message %}
-       <p>{{ message }}</p>
-   {% endif %}
+            <p><strong>Devine un ingrédient :</strong></p>
 
-
-   <form method="POST">
-       <label for="ingredient">Propose un ingrédient :</label>
-       <input type="text" id="ingredient" name="ingredient" required>
-
-
-       <button type="submit">Valider</button>
-   </form>
-
-
+            <form method="POST">
+                <div class="buttons">
+                    {% for p in propositions %}
+                        <button class="button is-primary"
+                                type="submit"
+                                name="choix"
+                                value="{{ p }}">
+                            {{ p }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
