@@ -2,13 +2,11 @@ import sqlite3 as sq
 import bd
 import requests
 import random
-
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from forms import CocktailForm
-
-# --- Connexion à la base ---
 con = sq.connect('table_des_scores', check_same_thread=False)
 cur = con.cursor()
+from flask import Flask, render_template
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'dev'  # clé secrète pour les formulaires
@@ -51,13 +49,30 @@ def cocktails():
 
 # --- Page base de données / scores (brut depuis la table) ---
 @app.route('/db', methods=['GET'])
-def db_page():
-    bd.creaBD(cur)
-    bd.testBD(cur)
+def db():
 
+    con = sq.connect('table_des_scores', check_same_thread=False)
+    cur = con.cursor()
+
+    bd.creaBdUser(cur)
+    bd.testUser(cur)
+    bd.creaBD(cur)
+    
+    bd.testBD(cur)
+    
     con.commit()
-    cur.execute("SELECT * FROM tableau_des_scores")
+
+    query = """
+            SELECT user.nom_du_joueur, tableau_des_scores.score, tableau_des_scores.cocktail_a_deviner
+            FROM tableau_des_scores
+                     INNER JOIN user ON tableau_des_scores.id_joueur = user.id
+            ORDER BY user.nom_du_joueur ASC \
+            """
+
+    cur.execute(query)
     scores = cur.fetchall()
+
+    con.close()
     return render_template('bd.html', scores=scores)
 
 
@@ -77,7 +92,6 @@ def jeu():
 
     return render_template('formulaire.html', message=message)
 
-
 # --- Page de jeu principale (cocktail aléatoire) ---
 @app.route('/game')
 def game():
@@ -89,18 +103,6 @@ def game():
         if cocktail.get(f"strIngredient{i}")
     ]
     return render_template('game.html', cocktail=cocktail, ingredients=ingredients)
-
-
-# --- Page tableau des scores (vue propre) ---
-@app.route('/score')
-def score():
-    # Tu pourras ici réutiliser la BDD pour envoyer les scores
-    # Exemple plus tard :
-    # cur.execute("SELECT joueur, score, cocktail, date FROM tableau_des_scores")
-    # scores = cur.fetchall()
-    # return render_template('tableauScore.html', scores=scores)
-    return render_template('score.html')
-
 
 if __name__ == "__main__":
     app.run(debug=True)
