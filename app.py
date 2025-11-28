@@ -3,6 +3,7 @@ import bd
 import requests
 import random
 from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for
 from forms import CocktailForm
 con = sq.connect('table_des_scores', check_same_thread=False)
 cur = con.cursor()
@@ -19,6 +20,25 @@ def get_random_cocktail():
     data = response.json()
     return data['drinks'][0]
 
+
+# --- ROUTE 1 : PAGE DE CONNEXION ---
+@app.route('/', methods=['GET', 'POST'])
+def login():
+    error = None
+    
+    # Si l'utilisateur clique sur "Se connecter"
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        # Vérification du mot de passe
+        if username == 'admin' and password == '1234':
+            return redirect(url_for('cocktails')) # Redirection vers la page cocktails
+        else:
+            error = 'Identifiants invalides. Essayez: admin / 1234'
+
+    # Si on arrive juste sur la page, on affiche le formulaire (login.html)
+    return render_template('login.html', error=error)
 
 # --- Page d'accueil ---
 @app.route('/')
