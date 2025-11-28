@@ -22,7 +22,7 @@ def get_random_cocktail():
 
 
 # --- ROUTE 1 : PAGE DE CONNEXION ---
-@app.route('/', methods=['GET', 'POST'])
+@app.route('/login', methods=['GET', 'POST'])
 def login():
     error = None
     
