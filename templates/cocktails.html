@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Recherche de cocktails</title>
+</head>
+<body>
+    <h1>Recherche de cocktails 🍸</h1>
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        {{ form.name.label }} {{ form.name(size=30) }}
+        {{ form.submit() }}
+    </form>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if cocktails %}
+        <h2>Résultats :</h2>
+        <ul>
+            {% for c in cocktails %}
+                <li>
+                    <h3>{{ c.strDrink }}</h3>
+                    <img src="{{ c.strDrinkThumb }}" alt="{{ c.strDrink }}" width="150">
+                    <p><strong>Catégorie :</strong> {{ c.strCategory }}</p>
+                    <p><strong>Type :</strong> {{ c.strAlcoholic }}</p>
+                    <p><strong>Verre :</strong> {{ c.strGlass }}</p>
+                    <p><strong>Instructions :</strong> {{ c.strInstructions }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>
