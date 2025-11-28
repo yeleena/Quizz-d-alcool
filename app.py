@@ -2,31 +2,50 @@ import sqlite3 as sq
 import bd
 import requests
 import random
-from flask import Flask, render_template, request, redirect, url_for, jsonify
-from forms import CocktailForm
-con = sq.connect('table_des_scores', check_same_thread=False)
-cur = con.cursor()
-from flask import Flask, render_template
 
+from flask import Flask, render_template, request, redirect, url_for, session
+from forms import CocktailForm
+
+# ---------------- CONFIG ----------------
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'dev'  # clé secrète pour les formulaires
+app.config['SECRET_KEY'] = 'dev'
+app.secret_key = "123456789"
 
 API_URL = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
 
-
+# ---------------- API ----------------
 def get_random_cocktail():
-    response = requests.get(API_URL)
-    data = response.json()
-    return data['drinks'][0]
+    try:
+        response = requests.get(API_URL, timeout=2)
+        data = response.json()
+        if data and data.get("drinks"):
+            drink = data["drinks"][0]
 
+            # Extraction propre
+            ingredients = [
+                drink.get(f"strIngredient{i}")
+                for i in range(1, 16)
+                if drink.get(f"strIngredient{i}")
+            ]
 
-# --- Page d'accueil ---
-@app.route('/')
+            if not ingredients:
+                return None
+
+            return {
+                "name": drink["strDrink"],
+                "thumb": drink["strDrinkThumb"],
+                "ingredients": ingredients
+            }
+
+    except Exception:
+        return None
+
+# ---------------- ACCUEIL ----------------
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html")
 
-
-# --- Page recherche de cocktails (API TheCocktailDB) ---
+# ---------------- LISTE COCKTAILS ----------------
 @app.route("/cocktails", methods=["GET", "POST"])
 def cocktails():
     form = CocktailForm()
@@ -34,10 +53,9 @@ def cocktails():
     error = None
 
     if form.validate_on_submit():
-        query = form.name.data
         url = "https://www.thecocktaildb.com/api/json/v1/1/search.php"
-        response = requests.get(url, params={"s": query})
-        data = response.json()
+        r = requests.get(url, params={"s": form.name.data}, timeout=2)
+        data = r.json()
 
         if data.get("drinks"):
             cocktails = data["drinks"]
@@ -46,63 +64,102 @@ def cocktails():
 
     return render_template("cocktails.html", form=form, cocktails=cocktails, error=error)
 
-
-# --- Page base de données / scores (brut depuis la table) ---
-@app.route('/db', methods=['GET'])
+# ---------------- BASE DE DONNÉES ----------------
+@app.route("/db")
 def db():
-
-    con = sq.connect('table_des_scores', check_same_thread=False)
+    con = sq.connect("table_des_scores", check_same_thread=False)
     cur = con.cursor()
 
     bd.creaBdUser(cur)
-    bd.testUser(cur)
     bd.creaBD(cur)
-    
-    bd.testBD(cur)
-    
-    con.commit()
 
-    query = """
-            SELECT user.nom_du_joueur, tableau_des_scores.score, tableau_des_scores.cocktail_a_deviner
-            FROM tableau_des_scores
-                     INNER JOIN user ON tableau_des_scores.id_joueur = user.id
-            ORDER BY user.nom_du_joueur ASC \
-            """
+    cur.execute("""
+                SELECT user.nom_du_joueur, tableau_des_scores.score, tableau_des_scores.cocktail_a_deviner
+                FROM tableau_des_scores
+                         INNER JOIN user ON tableau_des_scores.id_joueur = user.id
+                ORDER BY user.nom_du_joueur
+                """)
 
-    cur.execute(query)
     scores = cur.fetchall()
-
     con.close()
-    return render_template('bd.html', scores=scores)
 
+    return render_template("bd.html", scores=scores)
 
-# --- Page avec le formulaire simple (test ingrédient) ---
-@app.route('/jeu', methods=['GET', 'POST'])
+# ---------------- JEU (QUESTION) ----------------
+@app.route("/jeu", methods=["GET", "POST"])
 def jeu():
-    message = None
 
-    if request.method == 'POST':
-        ingredient_saisi = request.form.get('ingredient', '')
+    # INIT SESSION
+    if "cocktails" not in session:
+        cocktails = []
 
-        # Logique très simple pour tester (à améliorer plus tard)
-        if ingredient_saisi.lower() == 'rhum':
-            message = "Bon ingrédient !"
-        else:
-            message = "Mauvais ingrédient."
+        while len(cocktails) < 10:
+            c = get_random_cocktail()
+            if c and c not in cocktails:
+                cocktails.append(c)
 
-    return render_template('formulaire.html', message=message)
+        session["cocktails"] = cocktails
+        session["index"] = 0
 
-# --- Page de jeu principale (cocktail aléatoire) ---
-@app.route('/game')
-def game():
-    cocktail = get_random_cocktail()
-    # On récupère les ingrédients non nuls
-    ingredients = [
-        cocktail[f"strIngredient{i}"]
-        for i in range(1, 16)
-        if cocktail.get(f"strIngredient{i}")
+    cocktails = session["cocktails"]
+    index = session["index"]
+
+    # FIN DE JEU
+    if index >= len(cocktails):
+        session.clear()
+        return render_template("jeu_fin.html")
+
+    current = cocktails[index]
+
+    # POST = réponse
+    if request.method == "POST":
+        session["choix"] = request.form.get("choix")
+        session["index"] += 1
+        return redirect(url_for("resultat"))
+
+    # GET = nouvelle question
+    correct = random.choice(current["ingredients"])
+    session["correct"] = correct
+
+    fake_ingredients = [
+        "Vodka", "Gin", "Rum", "Tequila", "Triple sec",
+        "Whiskey", "Milk", "Mint", "Kahlua", "Pineapple juice"
     ]
-    return render_template('game.html', cocktail=cocktail, ingredients=ingredients)
 
+    propositions = [correct]
+    while len(propositions) < 4:
+        f = random.choice(fake_ingredients)
+        if f not in propositions and f not in current["ingredients"]:
+            propositions.append(f)
+
+    random.shuffle(propositions)
+
+    return render_template(
+        "jeu.html",
+        cocktail={
+            "strDrink": current["name"],
+            "strDrinkThumb": current["thumb"]
+        },
+        propositions=propositions,
+        index=index + 1,
+        total_cocktails=len(cocktails)
+    )
+
+# ---------------- RÉSULTAT ----------------
+@app.route("/resultat")
+def resultat():
+    choix = session.get("choix")
+    correct = session.get("correct")
+
+    if not choix or not correct:
+        return redirect(url_for("jeu"))
+
+    return render_template(
+        "jeu_resultat.html",
+        choix=choix,
+        correct=correct
+    )
+
+# ---------------- RUN ----------------
 if __name__ == "__main__":
     app.run(debug=True)
