@@ -1,4 +1,8 @@
-.idea
+.idea/
+*.iml
+
 config.py
 __pycache__/
 table_des_scores
+*.pyc
+*.pyo

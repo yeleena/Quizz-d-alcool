@@ -1,19 +1,50 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
     <title>Fin du jeu</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
 </head>
 <body class="section">
-    <div class="container">
-        <div class="notification is-success">
-            <h1 class="title">🎉 Bravo !</h1>
-            <p>Tu as terminé les 10 cocktails.</p>
+<div class="container">
+    <div class="notification is-success has-text-centered">
+        <h1 class="title">🎉 Bravo !</h1>
 
-            <a href="/jeu" class="button is-primary">Recommencer</a>
-        </div>
+        <p class="subtitle">
+            Tu as terminé le quiz cocktails 🍹
+        </p>
+
+        <hr>
+
+        <p class="is-size-4">
+            ✅ <strong>Score final :</strong>
+        </p>
+
+        <p class="is-size-1 has-text-weight-bold">
+            {{ score }} / {{ total }}
+        </p>
+
+        <br>
+
+        {% if score == total %}
+            <p class="tag is-success is-large">Parfait ! 🏆</p>
+        {% elif score >= total / 2 %}
+            <p class="tag is-warning is-large">Très bien 👏</p>
+        {% else %}
+            <p class="tag is-danger is-large">Peut mieux faire 😅</p>
+        {% endif %}
+
+        <br><br>
+
+        <a href="{{ url_for('jeu') }}" class="button is-primary is-large">
+            🔄 Rejouer
+        </a>
+
+        <a href="{{ url_for('index') }}" class="button is-light is-large">
+            🏠 Accueil
+        </a>
     </div>
+</div>
 </body>
 </html>

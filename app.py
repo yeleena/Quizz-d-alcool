@@ -100,14 +100,16 @@ def jeu():
 
         session["cocktails"] = cocktails
         session["index"] = 0
-
+        session["score"] = 0
     cocktails = session["cocktails"]
     index = session["index"]
 
     # FIN DE JEU
     if index >= len(cocktails):
+        score = session.get("score", 0)
+        total = len(cocktails)
         session.clear()
-        return render_template("jeu_fin.html")
+        return render_template("fin_jeu.html", score=score, total=total)
 
     current = cocktails[index]
 
@@ -154,11 +156,15 @@ def resultat():
     if not choix or not correct:
         return redirect(url_for("jeu"))
 
+    if choix == correct:
+        session["score"] += 1
+
     return render_template(
         "jeu_resultat.html",
         choix=choix,
         correct=correct
     )
+
 
 # ---------------- RUN ----------------
 if __name__ == "__main__":
