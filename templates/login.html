@@ -2,33 +2,179 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Connexion</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | Cocktail Game</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f4; }
-        .box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 300px; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        button:hover { background: #218838; }
-        .error { color: red; font-size: 0.9em; text-align: center; }
+        /* ==================================== */
+        /* Thème Dark / Néon (Copié de l'accueil) */
+        /* ==================================== */
+        :root {
+            --primary-rose: #FF3399;
+            --secondary-rose: #FF70B8;
+            --bg-dark: #0a0a14;
+            --card-dark: #1c1c2e;
+            --shadow-neon: rgba(255, 51, 153, 0.4);
+            --accent-yellow: #FFD700;
+            --text-light: #f0f0f0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+            color: var(--text-light);
+            font-family: 'Roboto', sans-serif;
+            height: 100vh;
+            overflow: hidden; /* Pour éviter les scrollbars inutiles */
+        }
+
+        .hero {
+            background: transparent;
+        }
+
+        /* La boîte de connexion */
+        .login-box {
+            background-color: var(--card-dark);
+            border: 1px solid rgba(255, 51, 153, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 0 20px var(--shadow-neon);
+            padding: 3rem;
+            max-width: 400px;
+            width: 100%;
+            margin: auto; /* Centrage */
+        }
+
+        .title-neon {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 2rem !important;
+        }
+        .title-neon span {
+            color: var(--primary-rose);
+        }
+
+        /* Champs de saisie (Input) Sombres */
+        .input {
+            background-color: #0f0f1a;
+            border: 1px solid #333;
+            color: white;
+            box-shadow: none;
+            transition: all 0.3s ease;
+        }
+        .input:focus {
+            border-color: var(--primary-rose);
+            box-shadow: 0 0 8px var(--shadow-neon);
+        }
+        .input::placeholder {
+            color: #666;
+        }
+
+        /* Icônes dans les champs */
+        .icon.is-left i {
+            color: var(--primary-rose);
+        }
+
+        /* Bouton de validation */
+        .button.is-neon {
+            background-color: var(--primary-rose);
+            color: white;
+            border: none;
+            font-weight: 700;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+        .button.is-neon:hover {
+            background-color: var(--secondary-rose);
+            box-shadow: 0 0 15px var(--shadow-neon);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Bouton Retour */
+        .back-link {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 1.5rem;
+            display: block;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .back-link:hover {
+            color: white;
+        }
+
+        .label {
+            color: #ddd; /* Texte des labels en clair */
+        }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h2 style="text-align:center">Connexion</h2>
-       
-        {% if error %}
-            <p class="error">{{ error }}</p>
-        {% endif %}
 
-        <form method="POST">
-            <label>Email / Utilisateur</label>
-            <input type="text" name="username" placeholder="Entrez votre nom" required>
-           
-            <label>Mot de passe</label>
-            <input type="password" name="password" placeholder="Votre mot de passe" required>
-           
-            <button type="submit">Se connecter</button>
-        </form>
-    </div>
+    <section class="hero is-fullheight">
+        <div class="hero-body">
+            <div class="container has-text-centered">
+                
+                <div class="login-box">
+                    <h2 class="title is-3 title-neon">Conne<span>xion</span></h2>
+
+                    {% if error %}
+                        <div class="notification is-danger is-light is-small mb-4">
+                            <button class="delete"></button>
+                            {{ error }}
+                        </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        
+                        <div class="field">
+                            <label class="label has-text-left">Identifiant</label>
+                            <div class="control has-icons-left">
+                                <input class="input is-medium" type="text" name="username" placeholder="Ex: Arthur" required>
+                                <span class="icon is-small is-left">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label class="label has-text-left">Mot de passe</label>
+                            <div class="control has-icons-left">
+                                <input class="input is-medium" type="password" name="password" placeholder="********" required>
+                                <span class="icon is-small is-left">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="button is-neon is-medium is-fullwidth">
+                            Se connecter
+                        </button>
+                    </form>
+
+                    <a href="/" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Retour à l'accueil
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
+                const $notification = $delete.parentNode;
+                $delete.addEventListener('click', () => {
+                    $notification.parentNode.removeChild($notification);
+                });
+            });
+        });
+    </script>
 </body>
 </html>
