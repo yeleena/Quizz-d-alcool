@@ -9,18 +9,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
 
     <style>
-        /* ==================================== */
-        /* 1. Variables et Base */
-        /* ==================================== */
         :root {
-            --primary-rose: #FF3399;     /* Rose vif */
-            --secondary-rose: #FF70B8;   /* Rose clair */
-            --bg-dark: #0a0a14;          /* Noir très profond */
-            --card-dark: #1c1c2e;        /* Fond des blocs */
+            --primary-rose: #FF3399;
+            --secondary-rose: #FF70B8;
+            --bg-dark: #0a0a14;
+            --card-dark: #1c1c2e;
             --shadow-neon: rgba(255, 51, 153, 0.7);
             --text-light: #f0f0f0;
-            --accent-green: #67b044; /* Bouton Play */
-            --accent-yellow: #FFD700; /* Bouton Connexion/Inscription */
+            --accent-green: #67b044;
+            --accent-yellow: #FFD700;
         }
 
         body {
@@ -46,9 +43,6 @@
             align-items: center;
         }
 
-        /* ==================================== */
-        /* 2. Header (Navigation) */
-        /* ==================================== */
         .game-header {
             background-color: transparent;
             border-bottom: 1px solid rgba(255, 51, 153, 0.1);
@@ -65,14 +59,13 @@
             font-weight: 800;
         }
 
-        /* NOUVEAU STYLE : Bouton Connexion NÉON et impactant */
         .login-neon-button {
             background-color: var(--accent-yellow) !important;
             color: var(--bg-dark) !important;
             font-weight: 700;
             border-radius: 4px;
             transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7); /* Ombre néon jaune */
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
         }
         .login-neon-button:hover {
             transform: translateY(-2px);
@@ -80,12 +73,7 @@
             background-color: #ffe87c !important;
         }
 
-        /* ==================================== */
-        /* 3. Section Gauche : Titre et CTA */
-        /* ==================================== */
-        .hero-title-area {
-            padding-right: 40px;
-        }
+        .hero-title-area { padding-right: 40px; }
 
         .main-title {
             color: var(--text-light);
@@ -108,7 +96,6 @@
             max-width: 500px;
         }
 
-        /* Bouton "Play" Vert */
         .play-button {
             background-color: var(--accent-green) !important;
             color: white !important;
@@ -123,9 +110,6 @@
             transform: translateY(-2px);
         }
 
-        /* ==================================== */
-        /* 4. Section Droite : Menu et Difficulté */
-        /* ==================================== */
         .difficulty-block {
             background-color: #1a1a33;
             border-radius: 12px;
@@ -183,11 +167,8 @@
                 <span class="logo-placeholder">C.</span>
             </a>
         </div>
-
         <div class="navbar-end is-hidden-mobile">
             <a class="navbar-item has-text-white is-size-7" href="#">Contact</a>
-            <a class="navbar-item has-text-white is-size-7" href="#">Support</a>
-            <a class="navbar-item has-text-white is-size-7" href="#">Carrières</a>
             <div class="navbar-item">
                 <a href="login" class="button is-small login-neon-button">
                     <span class="icon is-small"><i class="fas fa-user-circle"></i></span>
@@ -206,11 +187,9 @@
                 PLAY <br>
                 With <span>US</span>
             </h1>
-
             <p class="tagline-intro">
-                Casino is open to all fans. Ce portail est dédié à la mixologie pour tous les niveaux, offrant une interface claire et un design élégant pour tester vos connaissances.
+                Casino is open to all fans. Ce portail est dédié à la mixologie pour tous les niveaux.
             </p>
-
             <div class="field is-grouped">
                 <p class="control">
                     <a href="/jeu" class="button play-button is-large">
@@ -223,35 +202,43 @@
         <div class="column is-5">
             <div class="difficulty-block">
 
-                <h2 class="section-title-small has-text-centered">🎲 Votre challenge de mixologie</h2>
-                <form method="POST" action="/jeu">
-
-                    <div class="field has-addons">
-                        <div class="control is-expanded">
+                <h2 class="section-title-small has-text-centered">🎲 Votre challenge</h2>
+                
+                <form action="/jeu" method="GET">
+                    <div class="field">
+                        <label class="label has-text-white">Difficulté</label>
+                        <div class="control">
                             <div class="select is-fullwidth">
                                 <select id="difficulty" name="difficulty" class="difficulty-select">
-                                    <option value="easy">Facile (Les classiques)</option>
-                                    <option value="medium">Moyenne (Les standards IBA)</option>
-                                    <option value="hard">Difficile (Les recettes obscures)</option>
+                                    <option value="easy">Facile (Tout affiché)</option>
+                                    <option value="normal" selected>Moyenne (Nom caché)</option>
+                                    <option value="hard">Difficile (Image floue + caché)</option>
                                 </select>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="field mt-4">
                         <div class="control">
-                            <button type="submit" class="button is-dark start-button">
-                                GO
-                            </button>
+                            <label class="checkbox has-text-white">
+                                <input type="checkbox" name="sans_alcool" style="transform: scale(1.2); margin-right: 8px;">
+                                😇 Mode Sans Alcool (Softs uniquement)
+                            </label>
                         </div>
                     </div>
-                </form>
 
+                    <div class="control mt-5">
+                        <button type="submit" class="button is-primary is-fullwidth" style="background-color: var(--primary-rose); font-weight: bold;">
+                            LANCER LA PARTIE 🎮
+                        </button>
+                    </div>
+                </form>
                 <div class="mt-5">
                     <p class="section-title-small is-size-6 mb-3 has-text-centered">Ou explorez nos rubriques :</p>
-
                     <a href="/cocktails" class="action-card">
                         <span class="icon action-icon"><i class="fas fa-search"></i></span>
                         <span>Rechercher des Cocktails</span>
                     </a>
-
                     <a href="/db" class="action-card">
                         <span class="icon action-icon"><i class="fas fa-trophy"></i></span>
                         <span>Voir le Tableau des scores</span>
@@ -265,41 +252,26 @@
 <footer class="section is-small" style="background-color: var(--bg-dark); border-top: 1px solid rgba(255, 51, 153, 0.1);">
     <div class="container is-max-desktop">
         <div class="columns has-text-centered">
-
             <div class="column">
-                <div class="is-flex is-justify-content-center is-align-items-center">
-                    <span class="icon is-large has-text-link mr-3"><i class="fas fa-info-circle fa-2x"></i></span>
-                    <div>
-                        <p class="has-text-weight-bold">À propos</p>
-                        <p class="is-size-7 has-text-grey-light">En savoir plus sur le jeu</p>
-                    </div>
-                    <span class="icon is-medium ml-4 has-text-primary"><i class="fas fa-arrow-right"></i></span>
-                </div>
+                <p class="has-text-weight-bold">À propos</p>
+                <p class="is-size-7 has-text-grey-light">En savoir plus sur le jeu</p>
             </div>
-
             <div class="column">
-                <div class="is-flex is-justify-content-center is-align-items-center">
-                    <span class="icon is-large has-text-info mr-3"><i class="fas fa-headset fa-2x"></i></span>
-                    <div>
-                        <p class="has-text-weight-bold">Support 24/7</p>
-                        <p class="is-size-7 has-text-grey-light">Besoin d'aide ?</p>
-                    </div>
-                    <span class="icon is-medium ml-4 has-text-primary"><i class="fas fa-arrow-right"></i></span>
-                </div>
-            </div>
-
-            <div class="column">
-                <div class="is-flex is-justify-content-center is-align-items-center">
-                    <span class="icon is-large has-text-warning mr-3"><i class="fas fa-star fa-2x"></i></span>
-                    <div>
-                        <p class="has-text-weight-bold">Avis & Notes</p>
-                        <p class="is-size-7 has-text-grey-light">Ce que les joueurs en pensent</p>
-                    </div>
-                    <span class="icon is-medium ml-4 has-text-primary"><i class="fas fa-arrow-right"></i></span>
-                </div>
+                <p class="has-text-weight-bold">Support 24/7</p>
+                <p class="is-size-7 has-text-grey-light">Besoin d'aide ?</p>
             </div>
         </div>
     </div>
 </footer>
+
+<div class="has-background-black-ter has-text-white py-4">
+  <div class="container has-text-centered">
+    <p class="is-size-5 has-text-warning">
+      <i class="fas fa-exclamation-triangle"></i> 
+      <strong>L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</strong>
+    </p>
+    <p class="is-size-7">Ce jeu est à but éducatif et ludique.</p>
+  </div>
+</div>
 </body>
 </html>

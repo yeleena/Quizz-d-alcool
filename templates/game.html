@@ -3,9 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quizz Alcoholic</title>
+    <title>Jeu - Quizz Cocktail</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Thème sombre identique à l'accueil */
+        body {
+            background-color: #0a0a14;
+            color: #f0f0f0;
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Effet de flou pour le mode difficile */
+        .blur-effect {
+            filter: blur(15px);
+            transition: filter 0.5s;
+            cursor: help;
+        }
+        .blur-effect:hover {
+            filter: blur(5px); /* On voit un peu mieux au survol */
+        }
+
+        .game-card {
+            background-color: #1c1c2e; 
+            border: 1px solid rgba(255, 51, 153, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+    </style>
 </head>
 <body>
-    
+
+    <div class="container has-text-centered">
+        
+        <div class="notification is-warning is-light mb-5" style="display: inline-block;">
+            ⏳ Temps restant : <span id="timer" style="font-weight:bold; font-size:1.2em;">60</span> s
+        </div>
+
+        <div class="game-card mx-auto">
+            <h1 class="title is-3" style="color: #FF3399; font-family: 'Poppins', sans-serif;">Devine les ingrédients !</h1>
+
+            <figure class="image is-inline-block mt-4 mb-4">
+                <img src="{{ cocktail.strDrinkThumb }}" alt="Cocktail" 
+                     class="is-rounded {% if difficulty == 'hard' %}blur-effect{% endif %}"
+                     style="border: 3px solid #FF3399; max-width: 250px; height: auto;">
+            </figure>
+
+            {% if difficulty == 'easy' %}
+                <h2 class="title is-4 has-text-white">{{ cocktail.strDrink }}</h2>
+            {% else %}
+                <h2 class="title is-4 has-text-grey">??? Mystère ???</h2>
+            {% endif %}
+
+            <p class="subtitle is-6 has-text-grey-light">{{ cocktail.strCategory }}</p>
+
+            <form method="post" action="/jeu" class="mt-5">
+                <div class="field has-addons">
+                    <div class="control is-expanded">
+                        <input class="input is-rounded" type="text" name="ingredient" placeholder="Entre un ingrédient..." autofocus required>
+                    </div>
+                    <div class="control">
+                        <button class="button is-primary is-rounded" style="background-color: #FF3399;">
+                            Valider
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <a href="/" class="is-size-7 has-text-grey mt-3 is-block">Abandonner et retourner à l'accueil</a>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 60; // 60 secondes
+        const timerElement = document.getElementById('timer');
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerElement.innerText = timeLeft;
+            
+            // Quand le temps arrive à 0
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                alert("⏰ Temps écoulé !");
+                window.location.href = "/"; // Redirection vers l'accueil
+            }
+        }, 1000);
+    </script>
+
 </body>
 </html>
