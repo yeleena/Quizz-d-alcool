@@ -3,26 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
     <title>Résultat</title>
 </head>
 
 <body class="section">
-    <div class="container">
-        <div class="notification is-info">
+<div class="container">
+    <div class="notification is-info">
 
-            {% if choix == correct %}
-                <h2 class="title has-text-success">Bonne réponse ! 🎉</h2>
-            {% else %}
-                <h2 class="title has-text-danger">Mauvaise réponse 😢</h2>
-                <p>La bonne réponse était <strong>{{ correct }}</strong></p>
-            {% endif %}
+        {% if choix == correct %}
+            <h2 class="title has-text-success">Bonne réponse ! 🎉</h2>
+            <p>Vous avez gagné <strong>{{ question_score }} points</strong> pour cette question.</p>
+        {% else %}
+            <h2 class="title has-text-danger">Mauvaise réponse 😢</h2>
+            <p>La bonne réponse était <strong>{{ correct }}</strong></p>
+        {% endif %}
 
-            <br>
+        <p>Score total : <strong>{{ total_score }}</strong></p>
+        <p>Temps restant sur la question : {{ time_remaining }}s</p>
 
-            <a href="/jeu" class="button is-link">Cocktail suivant →</a>
+        <br>
+        <a href="/jeu" class="button is-link">Cocktail suivant →</a>
 
-        </div>
     </div>
+</div>
 </body>
 </html>

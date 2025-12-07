@@ -146,6 +146,7 @@ def jeu():
     # --------- POST : réponse ---------
     if request.method == "POST" and "choix" in request.form:
         session["choix"] = request.form.get("choix")
+        session["time_remaining"] = int(request.form.get("time_remaining", 0))
         session["index"] += 1
         return redirect(url_for("resultat"))
 
@@ -180,18 +181,28 @@ def jeu():
 def resultat():
     choix = session.get("choix")
     correct = session.get("correct")
+    time_remaining = session.get("time_remaining", 0)
 
     if not choix or not correct:
         return redirect(url_for("jeu"))
 
+    question_score = 0
     if choix == correct:
-        session["score"] += 1
+        max_points = 10
+        question_score = round(max_points * (time_remaining / 30))
+        session["score"] += question_score
+
+    total_score = session.get("score", 0)
 
     return render_template(
         "jeu_resultat.html",
         choix=choix,
-        correct=correct
+        correct=correct,
+        question_score=question_score,
+        total_score=total_score,
+        time_remaining=time_remaining
     )
+
 
 
 @app.errorhandler(404)

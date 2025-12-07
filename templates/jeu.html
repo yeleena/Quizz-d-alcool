@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
-    <title>Quiz Cocktail</title>
-</head>
-<body class="section">
+{% extends "base.html" %}
+
+{% block title %}Jeu | Cocktail Game{% endblock %}
+
+{% block content %}
+
     <div class="box has-text-centered">
         <p class="has-text-weight-bold">
             🎯 Niveau :
@@ -24,32 +21,58 @@
         </p>
     </div>
 
-    <div class="container">
 
-        <h1 class="title">Cocktail {{ index }}/total_cocktails</h1>
-
-        <div class="box">
-            <h2 class="subtitle">{{ cocktail.strDrink }}</h2>
-
-            <figure class="image is-128x128">
-                <img src="{{ cocktail.strDrinkThumb }}">
-            </figure>
-
-            <p><strong>Devine un ingrédient :</strong></p>
-
-            <form method="POST">
-                <div class="buttons">
-                    {% for p in propositions %}
-                        <button class="button is-primary"
-                                type="submit"
-                                name="choix"
-                                value="{{ p }}">
-                            {{ p }}
-                        </button>
-                    {% endfor %}
-                </div>
-            </form>
-        </div>
+    <div class="box has-text-centered">
+        <p id="timer-text">Temps restant : 30s</p>
+        <progress class="progress is-danger" value="30" max="30" id="timer-bar"></progress>
     </div>
-</body>
-</html>
+
+    <h1 class="title">Cocktail {{ index }}/{{ total_cocktails }}</h1>
+
+    <div class="box">
+        <h2 class="subtitle">{{ cocktail.strDrink }}</h2>
+
+        <figure class="image is-128x128">
+            <img src="{{ cocktail.strDrinkThumb }}">
+        </figure>
+
+        <p><strong>Devine un ingrédient :</strong></p>
+
+        <form method="POST" id="answer-form">
+            <div class="buttons">
+                {% for p in propositions %}
+                    <button class="button is-primary"
+                            type="submit"
+                            name="choix"
+                            value="{{ p }}">
+                        {{ p }}
+                    </button>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="time_remaining" id="time_remaining" value="30">
+        </form>
+    </div>
+
+    <script>
+        let totalTime = 30; // secondes par question
+        let timeLeft = totalTime;
+        const timerText = document.getElementById("timer-text");
+        const timerBar = document.getElementById("timer-bar");
+        const timeInput = document.getElementById("time_remaining");
+        const form = document.getElementById("answer-form");
+
+        const timerInterval = setInterval(() => {
+            timeLeft--;
+            timerText.textContent = `Temps restant : ${timeLeft}s`;
+            timerBar.value = timeLeft;
+            timeInput.value = timeLeft; // mettre à jour le temps restant dans le formulaire
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("Temps écoulé ! La réponse sera considérée comme incorrecte.");
+                form.submit();
+            }
+        }, 1000);
+    </script>
+
+{% endblock %}
