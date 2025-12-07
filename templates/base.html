@@ -160,8 +160,8 @@
 </footer>
 
 <script>
-    // 1. Mobile Menu Logic
     document.addEventListener('DOMContentLoaded', () => {
+        // Mobile Menu
         const $navbarBurgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
         if ($navbarBurgers.length > 0) {
             $navbarBurgers.forEach( el => {
@@ -174,7 +174,7 @@
             });
         }
         
-        // 2. Notification Close Logic
+        // Notification Close
         (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
             const $notification = $delete.parentNode;
             $delete.addEventListener('click', () => {
@@ -183,12 +183,49 @@
         });
     });
 
-    // 3. Day/Night Toggle
+    // Day/Night Toggle
     function toggleTheme() {
         document.body.classList.toggle('light-mode');
     }
 </script>
 
+<script>
+    const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let konamiIndex = 0;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === konamiCode[konamiIndex]) {
+            konamiIndex++;
+            if (konamiIndex === konamiCode.length) {
+                activateGodMode();
+                konamiIndex = 0;
+            }
+        } else {
+            konamiIndex = 0;
+        }
+    });
+
+    function activateGodMode() {
+        try {
+            const audio = new Audio("{{ url_for('static', filename='audio/win.mp3') }}");
+            audio.play();
+        } catch(e) { console.log("Audio missing"); }
+
+        alert("🌟 GOD MODE ACTIVATED! 🌟\nRainbow Party Time!");
+
+        document.body.style.animation = "rainbow-mode 5s linear infinite";
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes rainbow-mode {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+</script>
+
 {% block scripts %}{% endblock %}
+
 </body>
 </html>
