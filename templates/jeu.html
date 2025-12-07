@@ -7,9 +7,26 @@
     <title>Quiz Cocktail</title>
 </head>
 <body class="section">
+    <div class="box has-text-centered">
+        <p class="has-text-weight-bold">
+            🎯 Niveau :
+            {% if difficulty == "easy" %}
+                Facile
+            {% elif difficulty == "medium" %}
+                Moyen
+            {% else %}
+                Difficile
+            {% endif %}
+        </p>
+
+        <p>
+            Question {{ index }} / {{ total_cocktails }}
+        </p>
+    </div>
+
     <div class="container">
 
-        <h1 class="title">Cocktail {{ index }}/10</h1>
+        <h1 class="title">Cocktail {{ index }}/total_cocktails</h1>
 
         <div class="box">
             <h2 class="subtitle">{{ cocktail.strDrink }}</h2>

@@ -89,11 +89,40 @@ def db():
 @app.route("/jeu", methods=["GET", "POST"])
 def jeu():
 
-    # INIT SESSION
+    # --------- CHOIX DU NIVEAU ---------
+    if request.method == "POST" and "difficulty" in request.form:
+        session.clear()     # NOUVELLE PARTIE
+        session["difficulty"] = request.form.get("difficulty", "easy")
+
+    difficulty = session.get("difficulty", "easy")
+
+    # --------- PARAMÈTRES PAR NIVEAU ---------
+    if difficulty == "easy":
+        nb_propositions = 4
+        nb_cocktails = 5
+        fake_ingredients = ["Vodka", "Gin", "Rum", "Tequila"]
+
+    elif difficulty == "medium":
+        nb_propositions = 4
+        nb_cocktails = 10
+        fake_ingredients = [
+            "Vodka", "Gin", "Rum", "Tequila",
+            "Triple sec", "Whiskey", "Mint", "Milk"
+        ]
+
+    else:  # hard
+        nb_propositions = 6
+        nb_cocktails = 15
+        fake_ingredients = [
+            "Campari", "Absinthe", "Falernum", "Cachaça",
+            "Pisco", "Chartreuse", "Pastis", "Mezcal"
+        ]
+
+    # --------- INIT SESSION ---------
     if "cocktails" not in session:
         cocktails = []
 
-        while len(cocktails) < 10:
+        while len(cocktails) < nb_cocktails:
             c = get_random_cocktail()
             if c and c not in cocktails:
                 cocktails.append(c)
@@ -101,10 +130,11 @@ def jeu():
         session["cocktails"] = cocktails
         session["index"] = 0
         session["score"] = 0
+
     cocktails = session["cocktails"]
     index = session["index"]
 
-    # FIN DE JEU
+    # --------- FIN DE JEU ---------
     if index >= len(cocktails):
         score = session.get("score", 0)
         total = len(cocktails)
@@ -113,23 +143,18 @@ def jeu():
 
     current = cocktails[index]
 
-    # POST = réponse
-    if request.method == "POST":
+    # --------- POST : réponse ---------
+    if request.method == "POST" and "choix" in request.form:
         session["choix"] = request.form.get("choix")
         session["index"] += 1
         return redirect(url_for("resultat"))
 
-    # GET = nouvelle question
+    # --------- GET : nouvelle question ---------
     correct = random.choice(current["ingredients"])
     session["correct"] = correct
 
-    fake_ingredients = [
-        "Vodka", "Gin", "Rum", "Tequila", "Triple sec",
-        "Whiskey", "Milk", "Mint", "Kahlua", "Pineapple juice"
-    ]
-
     propositions = [correct]
-    while len(propositions) < 4:
+    while len(propositions) < nb_propositions:
         f = random.choice(fake_ingredients)
         if f not in propositions and f not in current["ingredients"]:
             propositions.append(f)
@@ -144,8 +169,11 @@ def jeu():
         },
         propositions=propositions,
         index=index + 1,
-        total_cocktails=len(cocktails)
+        total_cocktails=len(cocktails),
+        difficulty=difficulty
     )
+
+
 
 # ---------------- RÉSULTAT ----------------
 @app.route("/resultat")
@@ -164,6 +192,12 @@ def resultat():
         choix=choix,
         correct=correct
     )
+
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template("404.html"), 404
+
 
 
 # ---------------- RUN ----------------
