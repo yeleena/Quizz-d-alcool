@@ -1,3 +1,7 @@
+"""
+Cocktail Guessing Game - Main Application.
+This file handles the Flask routes, database connections, and game logic.
+"""
 import sqlite3 as sq
 import random
 import requests
@@ -188,7 +192,7 @@ def login():
         # DB Check
         con = get_db_connection()
         cur = con.cursor()
-        cur.execute("SELECT * FROM user WHERE nom_du_joueur = ?", (username,))
+        cur.execute("SELECT * FROM user WHERE nom_du_joueur = ? AND mdp = ?", (username, password))
         user = cur.fetchone()
         con.close()
 
@@ -196,8 +200,8 @@ def login():
             # Add password check here if your DB has passwords
             session['user_id'] = username
             return redirect(url_for('index'))
-
-        flash('Utilisateur inconnu.', 'danger')
+        else:
+            flash('Utilisateur inconnu.', 'danger')
 
     return render_template('login.html')
 
@@ -216,7 +220,7 @@ def register():
         con = get_db_connection()
         cur = con.cursor()
         try:
-            cur.execute("INSERT INTO user (nom_du_joueur) VALUES (?)", (username,))
+            cur.execute("INSERT INTO user (nom_du_joueur, mdp) VALUES (?, ?)", (username, password))
             con.commit()
             flash("Compte créé !", "success")
             return redirect(url_for('login'))
