@@ -58,6 +58,18 @@
 {% block content %}
 <div class="container is-flex is-flex-direction-column is-align-items-center mt-4">
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% if category == 'success' %}
+              <audio autoplay src="{{ url_for('static', filename='audio/win.mp3') }}"></audio>
+          {% elif category == 'danger' %}
+              <audio autoplay src="{{ url_for('static', filename='audio/fail.mp3') }}"></audio>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
     <div class="tags are-medium mb-5">
         <span class="tag is-black">Round: {{ session['round'] }} / {{ session['max_rounds'] }}</span>
         <span class="tag is-success ml-2">Score: {{ session['score'] }}</span>
