@@ -23,8 +23,13 @@
 
 
     <div class="box has-text-centered">
-        <p id="timer-text">Temps restant : 30s</p>
-        <progress class="progress is-danger" value="30" max="30" id="timer-bar"></progress>
+        <p id="timer-text">Temps restant :
+            {% if difficulty == "easy" %}20{% elif difficulty == "medium" %}10{% else %}5{% endif %}s
+        </p>
+        <progress class="progress is-danger"
+                  value="{% if difficulty == 'easy' %}20{% elif difficulty == 'medium' %}10{% else %}5{% endif %}"
+                  max="{% if difficulty == 'easy' %}20{% elif difficulty == 'medium' %}10{% else %}5{% endif %}"
+                  id="timer-bar"></progress>
     </div>
 
     <h1 class="title">Cocktail {{ index }}/{{ total_cocktails }}</h1>
@@ -39,6 +44,7 @@
         <p><strong>Devine un ingrédient :</strong></p>
 
         <form method="POST" id="answer-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="buttons">
                 {% for p in propositions %}
                     <button class="button is-primary"
@@ -49,28 +55,48 @@
                     </button>
                 {% endfor %}
             </div>
-            <input type="hidden" name="time_remaining" id="time_remaining" value="30">
+            <input type="hidden" name="time_remaining" id="time_remaining"
+                   value="{% if difficulty == 'easy' %}20{% elif difficulty == 'medium' %}10{% else %}5{% endif %}">
+        </form>
+
+        <!-- Formulaire caché pour le temps écoulé -->
+        <form method="POST" id="timeout-form" style="display: none;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="choix" value="TIMEOUT">
+            <input type="hidden" name="time_remaining" value="0">
         </form>
     </div>
 
     <script>
-        let totalTime = 30; // secondes par question
+        // Déterminer le temps selon la difficulté
+        const difficulty = "{{ difficulty }}";
+        let totalTime;
+
+        if (difficulty === "easy") {
+            totalTime = 20;
+        } else if (difficulty === "medium") {
+            totalTime = 10;
+        } else {
+            totalTime = 5;
+        }
+
         let timeLeft = totalTime;
         const timerText = document.getElementById("timer-text");
         const timerBar = document.getElementById("timer-bar");
         const timeInput = document.getElementById("time_remaining");
         const form = document.getElementById("answer-form");
+        const timeoutForm = document.getElementById("timeout-form");
 
         const timerInterval = setInterval(() => {
             timeLeft--;
             timerText.textContent = `Temps restant : ${timeLeft}s`;
             timerBar.value = timeLeft;
-            timeInput.value = timeLeft; // mettre à jour le temps restant dans le formulaire
+            timeInput.value = timeLeft;
 
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
-                alert("Temps écoulé ! La réponse sera considérée comme incorrecte.");
-                form.submit();
+                // Soumettre le formulaire de timeout
+                timeoutForm.submit();
             }
         }, 1000);
     </script>
