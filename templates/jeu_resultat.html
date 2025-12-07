@@ -4,36 +4,46 @@
 
 {% block content %}
 
-    <div class="container">
-        <div class="box has-text-centered">
+<div class="container">
+    <div class="box has-text-centered">
 
-            {% if is_timeout %}
-                {# CAS : TEMPS ÉCOULÉ #}
-                <h2 class="title has-text-danger">⏱️ Temps écoulé !</h2>
-                <p class="subtitle">Vous n'avez pas répondu à temps.</p>
-                <p>La bonne réponse était : <strong>{{ correct }}</strong></p>
-                <p class="mt-3">Aucun point gagné pour cette question.</p>
+        {% if is_timeout %}
+        <h2 class="title has-text-danger">⏱️ Temps écoulé !</h2>
+        <p>La bonne réponse était : <strong>{{ correct }}</strong></p>
 
-            {% elif choix == correct %}
-                {# CAS : BONNE RÉPONSE #}
-                <h2 class="title has-text-success">✅ Bonne réponse ! 🎉</h2>
-                <p>Vous avez gagné <strong>{{ question_score }} points</strong> pour cette question.</p>
+        <audio id="sound" src="{{ url_for('static', filename='audio/timeout.mp3') }}"></audio>
 
-            {% else %}
-                {# CAS : MAUVAISE RÉPONSE #}
-                <h2 class="title has-text-danger">❌ Mauvaise réponse 😢</h2>
-                <p>La bonne réponse était <strong>{{ correct }}</strong></p>
-            {% endif %}
+        {% elif choix == correct %}
+        <h2 class="title has-text-success">✅ Bonne réponse !</h2>
+        <p>+{{ question_score }} points</p>
 
-            <hr>
+        <audio id="sound" src="{{ url_for('static', filename='audio/win.mp3') }}"></audio>
 
-            <p><strong>Score total : {{ total_score }}</strong></p>
-            <p>Temps restant sur la question : {{ time_remaining }}s</p>
+        {% else %}
+        <h2 class="title has-text-danger">❌ Mauvaise réponse</h2>
+        <p>La bonne réponse était : <strong>{{ correct }}</strong></p>
 
-            <br>
-            <a href="{{ url_for('jeu') }}" class="button is-link is-large">Cocktail suivant →</a>
+        <audio id="sound" src="{{ url_for('static', filename='audio/fail.mp3') }}"></audio>
+        {% endif %}
 
-        </div>
+        <hr>
+        <p><strong>Score total : {{ total_score }}</strong></p>
+
+        <a href="{{ url_for('jeu') }}" class="button is-link is-large mt-4">
+            Cocktail suivant →
+        </a>
+
     </div>
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+        const sound = document.getElementById("sound");
+        if (sound) {
+            sound.volume = 0.5;
+            sound.play();
+        }
+    });
+</script>
 
 {% endblock %}

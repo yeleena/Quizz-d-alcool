@@ -374,7 +374,7 @@ def jeu():
         if f not in propositions and f not in current["ingredients"]:
             propositions.append(f)
 
-    random.shuffle(propositions)
+        random.shuffle(propositions)
 
     return render_template(
         "jeu.html",
@@ -385,8 +385,10 @@ def jeu():
         propositions=propositions,
         index=index + 1,
         total_cocktails=len(cocktails),
-        difficulty=difficulty
+        difficulty=difficulty,
+        correct=correct
     )
+
 
 
 
@@ -437,9 +439,6 @@ def resultat():
 def page_not_found(e):
     return render_template("404.html"), 404
 
-
-if __name__ == "__main__":
-    app.run(debug=True)
 
 
 if __name__ == "__main__":
