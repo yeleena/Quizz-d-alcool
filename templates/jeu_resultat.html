@@ -1,28 +1,49 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
-    <title>Résultat</title>
-</head>
+{% extends "base.html" %}
 
-<body class="section">
-    <div class="container">
-        <div class="notification is-info">
+{% block title %}Résultat | Cocktail Game{% endblock %}
 
-            {% if choix == correct %}
-                <h2 class="title has-text-success">Bonne réponse ! 🎉</h2>
-            {% else %}
-                <h2 class="title has-text-danger">Mauvaise réponse 😢</h2>
-                <p>La bonne réponse était <strong>{{ correct }}</strong></p>
-            {% endif %}
+{% block content %}
 
-            <br>
+<div class="container">
+    <div class="box has-text-centered">
 
-            <a href="/jeu" class="button is-link">Cocktail suivant →</a>
+        {% if is_timeout %}
+        <h2 class="title has-text-danger">⏱️ Temps écoulé !</h2>
+        <p>La bonne réponse était : <strong>{{ correct }}</strong></p>
 
-        </div>
+        <audio id="sound" src="{{ url_for('static', filename='audio/timeout.mp3') }}"></audio>
+
+        {% elif choix == correct %}
+        <h2 class="title has-text-success">✅ Bonne réponse !</h2>
+        <p>+{{ question_score }} points</p>
+
+        <audio id="sound" src="{{ url_for('static', filename='audio/win.mp3') }}"></audio>
+
+        {% else %}
+        <h2 class="title has-text-danger">❌ Mauvaise réponse</h2>
+        <p>La bonne réponse était : <strong>{{ correct }}</strong></p>
+
+        <audio id="sound" src="{{ url_for('static', filename='audio/fail.mp3') }}"></audio>
+        {% endif %}
+
+        <hr>
+        <p><strong>Score total : {{ total_score }}</strong></p>
+
+        <a href="{{ url_for('jeu') }}" class="button is-link is-large mt-4">
+            Cocktail suivant →
+        </a>
+
     </div>
-</body>
-</html>
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+        const sound = document.getElementById("sound");
+        if (sound) {
+            sound.volume = 0.5;
+            sound.play();
+        }
+    });
+</script>
+
+{% endblock %}

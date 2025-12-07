@@ -197,6 +197,7 @@ def login():
         con.close()
 
         if user:
+            # Add password check here if your DB has passwords
             session['user_id'] = username
             return redirect(url_for('index'))
         else:
@@ -270,6 +271,179 @@ def cocktails():
         except requests.RequestException:
             pass
     return render_template("cocktails.html", form=form, cocktails=cocktails_list)
+
+API_URL = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
+# ---------------- API ----------------
+def get_random_cocktail():
+    try:
+        response = requests.get(API_URL, timeout=2)
+        data = response.json()
+        if data and data.get("drinks"):
+            drink = data["drinks"][0]
+
+            # Extraction propre
+            ingredients = [
+                drink.get(f"strIngredient{i}")
+                for i in range(1, 16)
+                if drink.get(f"strIngredient{i}")
+            ]
+
+            if not ingredients:
+                return None
+
+            return {
+                "name": drink["strDrink"],
+                "thumb": drink["strDrinkThumb"],
+                "ingredients": ingredients
+            }
+
+    except Exception:
+        return None
+
+
+
+# ---------------- JEU (QUESTION) ----------------
+@app.route("/jeu", methods=["GET", "POST"])
+@csrf.exempt  # <-- AJOUT DE CETTE LIGNE
+def jeu():
+
+    # --------- CHOIX DU NIVEAU ---------
+    if request.method == "POST" and "difficulty" in request.form:
+        session.clear()     # NOUVELLE PARTIE
+        session["difficulty"] = request.form.get("difficulty", "easy")
+
+    difficulty = session.get("difficulty", "easy")
+
+    # --------- PARAMÈTRES PAR NIVEAU ---------
+    if difficulty == "easy":
+        nb_propositions = 4
+        nb_cocktails = 5
+        fake_ingredients = ["Vodka", "Gin", "Rum", "Tequila"]
+
+    elif difficulty == "medium":
+        nb_propositions = 4
+        nb_cocktails = 10
+        fake_ingredients = [
+            "Vodka", "Gin", "Rum", "Tequila",
+            "Triple sec", "Whiskey", "Mint", "Milk"
+        ]
+
+    else:  # hard
+        nb_propositions = 6
+        nb_cocktails = 15
+        fake_ingredients = [
+            "Campari", "Absinthe", "Falernum", "Cachaça",
+            "Pisco", "Chartreuse", "Pastis", "Mezcal"
+        ]
+
+    # --------- INIT SESSION ---------
+    if "cocktails" not in session:
+        cocktails = []
+
+        while len(cocktails) < nb_cocktails:
+            c = get_random_cocktail()
+            if c and c not in cocktails:
+                cocktails.append(c)
+
+        session["cocktails"] = cocktails
+        session["index"] = 0
+        session["score"] = 0
+
+    cocktails = session["cocktails"]
+    index = session["index"]
+
+    # --------- FIN DE JEU ---------
+    if index >= len(cocktails):
+        score = session.get("score", 0)
+        total = len(cocktails)
+        session.clear()
+        return render_template("fin_jeu.html", score=score, total=total)
+
+    current = cocktails[index]
+
+    # --------- POST : réponse ---------
+    if request.method == "POST" and "choix" in request.form:
+        session["choix"] = request.form.get("choix")
+        session["time_remaining"] = int(request.form.get("time_remaining", 0))
+        session["index"] += 1
+        return redirect(url_for("resultat"))
+
+    # --------- GET : nouvelle question ---------
+    correct = random.choice(current["ingredients"])
+    session["correct"] = correct
+
+    propositions = [correct]
+    while len(propositions) < nb_propositions:
+        f = random.choice(fake_ingredients)
+        if f not in propositions and f not in current["ingredients"]:
+            propositions.append(f)
+
+        random.shuffle(propositions)
+
+    return render_template(
+        "jeu.html",
+        cocktail={
+            "strDrink": current["name"],
+            "strDrinkThumb": current["thumb"]
+        },
+        propositions=propositions,
+        index=index + 1,
+        total_cocktails=len(cocktails),
+        difficulty=difficulty,
+        correct=correct
+    )
+
+
+
+
+# ---------------- RÉSULTAT ----------------
+@app.route("/resultat", methods=['GET', 'POST'])
+def resultat():
+    choix = session.get("choix")
+    correct = session.get("correct")
+    time_remaining = session.get("time_remaining", 0)
+    difficulty = session.get("difficulty", "easy")
+
+    if not choix or not correct:
+        return redirect(url_for("jeu"))
+
+    # Déterminer le temps max selon la difficulté
+    if difficulty == "easy":
+        max_time = 20
+        max_points = 20
+    elif difficulty == "medium":
+        max_time = 10
+        max_points = 30
+    else:  # hard
+        max_time = 5
+        max_points = 50
+
+    question_score = 0
+    is_timeout = (choix == "TIMEOUT")
+
+    if not is_timeout and choix == correct:
+        # Bonne réponse : calculer le score selon le temps restant
+        # Plus on répond vite, plus on gagne de points
+        question_score = round(max_points * (time_remaining / max_time))
+        session["score"] = session.get("score", 0) + question_score
+
+    return render_template(
+        "jeu_resultat.html",
+        choix=choix,
+        correct=correct,
+        question_score=question_score,
+        total_score=session.get("score", 0),
+        time_remaining=time_remaining,
+        is_timeout=is_timeout
+    )
+
+
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template("404.html"), 404
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
