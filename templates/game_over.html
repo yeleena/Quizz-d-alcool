@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Game Over{% endblock %}
+
+{% block content %}
+<div class="container has-text-centered mt-6">
+    <h1 class="title is-1 mb-6 neon-text" style="font-size: 4rem; font-family: 'Poppins', sans-serif;">
+        GAME OVER
+    </h1>
+
+    <div class="box game-over-box mx-auto" style="max-width: 600px;">
+        <p class="is-size-4 mb-4">Ton Score Final</p>
+        <p class="title is-1 has-text-warning mb-5" style="font-size: 5rem;">{{ score }}</p>
+
+        <form action="{{ url_for('save_score') }}" method="POST" id="scoreForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="final_score" value="{{ score }}">
+            
+            <input type="hidden" id="pseudo_input" name="pseudo" value="AAA">
+
+            <p class="mb-4 is-uppercase has-text-weight-bold" style="color: var(--primary-rose);">
+                ENTREZ VOS INITIALES
+            </p>
+            
+            <div class="columns is-mobile is-centered is-gapless mb-6" style="max-width: 300px; margin: 0 auto;">
+                
+                <div class="column is-one-third">
+                    <button type="button" class="button is-small is-ghost has-text-white" onclick="changeLetter(0, 1)">
+                        <i class="fas fa-chevron-up"></i>
+                    </button>
+                    <div class="letter-box" id="letter-0">A</div>
+                    <button type="button" class="button is-small is-ghost has-text-white" onclick="changeLetter(0, -1)">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+
+                <div class="column is-one-third">
+                    <button type="button" class="button is-small is-ghost has-text-white" onclick="changeLetter(1, 1)">
+                        <i class="fas fa-chevron-up"></i>
+                    </button>
+                    <div class="letter-box" id="letter-1">A</div>
+                    <button type="button" class="button is-small is-ghost has-text-white" onclick="changeLetter(1, -1)">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+
+                <div class="column is-one-third">
+                    <button type="button" class="button is-small is-ghost has-text-white" onclick="changeLetter(2, 1)">
+                        <i class="fas fa-chevron-up"></i>
+                    </button>
+                    <div class="letter-box" id="letter-2">A</div>
+                    <button type="button" class="button is-small is-ghost has-text-white" onclick="changeLetter(2, -1)">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="button is-primary is-large is-rounded is-fullwidth mb-3 save-btn">
+                ENREGISTRER LE SCORE
+            </button>
+        </form>
+        
+        <a href="{{ url_for('index') }}" class="button is-text has-text-grey">
+            Retour à l'accueil sans sauvegarder
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Styling specifically for the Arcade Box */
+    .game-over-box {
+        background-color: var(--card-bg);
+        border: 2px solid var(--primary-rose);
+        box-shadow: 0 0 30px rgba(255, 51, 153, 0.3);
+        animation: pulseBorder 2s infinite;
+    }
+
+    .neon-text {
+        color: #fff;
+        text-shadow: 
+            0 0 10px #fff, 
+            0 0 20px #fff, 
+            0 0 30px var(--primary-rose), 
+            0 0 40px var(--primary-rose);
+    }
+
+    .letter-box {
+        font-family: 'Courier New', monospace;
+        font-size: 3rem;
+        font-weight: bold;
+        background: #000;
+        color: var(--accent-yellow);
+        border: 2px solid #333;
+        margin: 5px;
+        padding: 10px 0;
+        border-radius: 5px;
+        text-shadow: 0 0 10px var(--accent-yellow);
+    }
+
+    .save-btn {
+        background-color: var(--primary-rose) !important;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    @keyframes pulseBorder {
+        0% { box-shadow: 0 0 10px var(--primary-rose); }
+        50% { box-shadow: 0 0 30px var(--primary-rose); }
+        100% { box-shadow: 0 0 10px var(--primary-rose); }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- ARCADE LOGIC ---
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+    const currentIndices = [0, 0, 0]; // Start at A, A, A
+
+    function changeLetter(pos, direction) {
+        // Calculate new index (Handle wrapping Z -> A or A -> Z)
+        currentIndices[pos] = (currentIndices[pos] + direction + 26) % 26;
+        
+        // 1. Update Visual Display
+        const letterChar = letters[currentIndices[pos]];
+        document.getElementById(`letter-${pos}`).innerText = letterChar;
+        
+        // 2. Update Hidden Input Value (This is what gets sent to Python)
+        updateHiddenInput();
+    }
+
+    function updateHiddenInput() {
+        const pseudo = 
+            letters[currentIndices[0]] + 
+            letters[currentIndices[1]] + 
+            letters[currentIndices[2]];
+        document.getElementById('pseudo_input').value = pseudo;
+    }
+</script>
+{% endblock %}

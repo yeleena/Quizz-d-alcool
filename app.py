@@ -188,15 +188,16 @@ def login():
         # DB Check
         con = get_db_connection()
         cur = con.cursor()
-        cur.execute("SELECT * FROM user WHERE nom_du_joueur = ? AND mdp = ?", (username, password))
+        cur.execute("SELECT * FROM user WHERE nom_du_joueur = ?", (username,))
         user = cur.fetchone()
         con.close()
 
         if user:
+            # Add password check here if your DB has passwords
             session['user_id'] = username
             return redirect(url_for('index'))
-        else:
-            flash('Utilisateur inconnu.', 'danger')
+
+        flash('Utilisateur inconnu.', 'danger')
 
     return render_template('login.html')
 
@@ -215,7 +216,7 @@ def register():
         con = get_db_connection()
         cur = con.cursor()
         try:
-            cur.execute("INSERT INTO user (nom_du_joueur, mdp) VALUES (?, ?)", (username, password))
+            cur.execute("INSERT INTO user (nom_du_joueur) VALUES (?)", (username,))
             con.commit()
             flash("Compte créé !", "success")
             return redirect(url_for('login'))
@@ -243,9 +244,9 @@ def db():
     con.commit()
 
     query = """
-            SELECT user.nom_du_joueur, tableau_des_scores.score
+            SELECT user.nom_du_joueur, tableau_des_scores.score 
             FROM tableau_des_scores
-                     INNER JOIN user ON tableau_des_scores.id_joueur = user.id
+            INNER JOIN user ON tableau_des_scores.id_joueur = user.id
             ORDER BY tableau_des_scores.score DESC
             """
     cur.execute(query)
@@ -266,6 +267,7 @@ def cocktails():
         except requests.RequestException:
             pass
     return render_template("cocktails.html", form=form, cocktails=cocktails_list)
+
 API_URL = "https://www.thecocktaildb.com/api/json/v1/1/random.php"
 # ---------------- API ----------------
 def get_random_cocktail():
@@ -434,6 +436,10 @@ def resultat():
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template("404.html"), 404
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
 
 
 if __name__ == "__main__":
