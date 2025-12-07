@@ -1,140 +1,192 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jeu - Quizz Cocktail</title>
+{% extends "base.html" %}
+
+{% block title %}Jeu - Quizz Cocktail{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* GAME SPECIFIC STYLES */
+    .blur-effect { 
+        filter: blur(15px); 
+        transition: filter 0.5s; 
+        cursor: help; 
+    }
+    .blur-effect:hover { 
+        filter: blur(5px); 
+    }
+
+    .game-card {
+        background-color: var(--card-bg); 
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2rem;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        position: relative;
+    }
+
+    /* INGREDIENT HOLES STYLE */
+    .ingredient-slot {
+        display: inline-block;
+        background-color: #000;
+        border: 1px dashed var(--primary-rose);
+        color: transparent; /* Text is invisible initially */
+        padding: 5px 12px;
+        margin: 5px;
+        border-radius: 4px;
+        min-width: 80px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: default;
+        font-weight: bold;
+    }
     
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+    .ingredient-slot.revealed {
+        background-color: var(--primary-rose);
+        color: white;
+        border-style: solid;
+        animation: popIn 0.3s ease;
+    }
 
-    <style>
-        /* Thème sombre identique à l'accueil */
-        body {
-            background-color: #0a0a14;
-            color: #f0f0f0;
-            font-family: 'Roboto', sans-serif;
-            min-height: 100vh;
-            background-image: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column; /* To stack notification and card */
-        }
+    @keyframes popIn {
+        0% { transform: scale(0.8); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>
+{% endblock %}
 
-        /* Effet de flou pour le mode difficile */
-        .blur-effect {
-            filter: blur(15px);
-            transition: filter 0.5s;
-            cursor: help;
-        }
-        .blur-effect:hover {
-            filter: blur(5px); /* On voit un peu mieux au survol */
-        }
+{% block content %}
+<div class="container is-flex is-flex-direction-column is-align-items-center mt-4">
 
-        .game-card {
-            background-color: #1c1c2e; 
-            border: 1px solid rgba(255, 51, 153, 0.2);
-            border-radius: 12px;
-            padding: 2rem;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
-            position: relative;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="mb-4 has-text-centered">
-        <span class="tag is-black is-medium">Round: {{ session['round'] }} / {{ session['max_rounds'] }}</span>
-        <span class="tag is-success is-medium ml-2">Score: {{ session['score'] }}</span>
+    <div class="tags are-medium mb-5">
+        <span class="tag is-black">Round: {{ session['round'] }} / {{ session['max_rounds'] }}</span>
+        <span class="tag is-success ml-2">Score: {{ session['score'] }}</span>
     </div>
 
-    <div class="container" style="max-width: 500px; width: 100%;">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            {% for category, message in messages %}
-              <div class="notification is-{{ category }} is-light mb-4">
-                {{ message }}
-              </div>
-            {% endfor %}
-          {% endif %}
-        {% endwith %}
-    </div>
-
-    <div class="container has-text-centered">
+    <div class="game-card has-text-centered">
         
-        <div class="notification is-warning is-light mb-5" style="display: inline-block; min-width: 200px;">
-            ⏳ Temps restant : <span id="timer" style="font-weight:bold; font-size:1.2em;">30</span> s
-        </div>
+        <h1 class="title is-3" style="color: var(--primary-rose); font-family: 'Poppins', sans-serif;">
+            Devine le Cocktail !
+        </h1>
 
-        <div class="game-card mx-auto">
-            <h1 class="title is-3" style="color: #FF3399; font-family: 'Poppins', sans-serif;">Devine le Cocktail !</h1>
+        <figure class="image is-inline-block mt-2 mb-4">
+            <img src="{{ cocktail.strDrinkThumb }}" alt="Cocktail" 
+                 class="is-rounded {% if session['difficulty'] == 'hard' %}blur-effect{% endif %}"
+                 style="border: 3px solid var(--primary-rose); max-width: 200px; height: auto;">
+        </figure>
 
-            <figure class="image is-inline-block mt-4 mb-4">
-                <img src="{{ cocktail.strDrinkThumb }}" alt="Cocktail" 
-                     class="is-rounded {% if session['difficulty'] == 'hard' %}blur-effect{% endif %}"
-                     style="border: 3px solid #FF3399; max-width: 250px; height: auto;">
-            </figure>
+        {% if session['difficulty'] == 'easy' %}
+            <p class="tag is-info is-light mb-4">{{ cocktail.strCategory }}</p>
+        {% endif %}
 
-            {% if session['difficulty'] == 'easy' %}
-                <p class="subtitle is-6 has-text-info">{{ cocktail.strCategory }}</p>
-            {% endif %}
-
-            <div class="content is-small mb-4">
-                <p class="has-text-grey-light mb-1">Ingrédients :</p>
-                <div class="tags is-centered">
-                    {% for ing in ingredients %}
-                        <span class="tag is-dark">{{ ing }}</span>
-                    {% endfor %}
-                </div>
+        <div class="content is-small mb-5 box" style="background: rgba(255,255,255,0.05);">
+            <p class="has-text-grey-light mb-2 is-size-6">
+                <i class="fas fa-flask"></i> <strong>Recette Mystère :</strong><br>
+                <span class="is-size-7">Tapez les ingrédients pour les révéler !</span>
+            </p>
+            
+            <div id="recipe-container" class="mb-3">
+                {% for ing in ingredients %}
+                    <span class="ingredient-slot" data-value="{{ ing }}">{{ ing }}</span>
+                {% endfor %}
             </div>
 
-            <form id="gameForm" method="post" action="/game" class="mt-5">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="hidden" name="target_name" value="{{ cocktail.strDrink }}">
-
-                <div class="field has-addons">
-                    <div class="control is-expanded">
-                        <input class="input is-rounded" type="text" name="guess" placeholder="Nom du cocktail ?" autocomplete="off" autofocus required>
-                    </div>
-                    <div class="control">
-                        <button class="button is-primary is-rounded" style="background-color: #FF3399;">
-                            Valider
-                        </button>
-                    </div>
+            <div class="field has-addons is-justify-content-center" style="max-width: 300px; margin: 0 auto;">
+                <div class="control is-expanded">
+                    <input id="ingInput" class="input is-small is-rounded" type="text" placeholder="Ex: Rum, Lime..." autocomplete="off">
                 </div>
-            </form>
-            
-            <a href="/" class="is-size-7 has-text-grey mt-3 is-block">Abandonner et retourner à l'accueil</a>
+                <div class="control">
+                    <button class="button is-small is-info is-rounded" type="button" onclick="checkIngredient()">Test</button>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <script>
-        // Start time (30s per round)
-        let timeLeft = 30; 
-        const timerElement = document.getElementById('timer');
-        const gameForm = document.getElementById('gameForm');
+        <hr style="background-color: var(--border-color); opacity: 0.3;">
+
+        <p class="subtitle is-6 mb-2" style="color: var(--text-color);">Quel est le nom de ce cocktail ?</p>
         
-        const countdown = setInterval(() => {
-            timeLeft--;
-            timerElement.innerText = timeLeft;
+        <form id="gameForm" method="post" action="{{ url_for('game') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="target_name" value="{{ cocktail.strDrink }}">
+
+            <div class="field has-addons">
+                <div class="control is-expanded">
+                    <input class="input is-rounded is-medium" type="text" name="guess" placeholder="Nom du cocktail ?" autocomplete="off" required autofocus>
+                </div>
+                <div class="control">
+                    <button class="button is-medium is-primary is-rounded" style="background-color: var(--primary-rose);">
+                        VALIDER
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <div class="notification is-warning is-light mt-5 p-2 is-inline-block">
+            ⏳ <span id="timer" style="font-weight: bold; font-size: 1.2rem;">30</span> secondes
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- 1. RECIPE HOLES LOGIC ---
+    const ingInput = document.getElementById('ingInput');
+    const slots = document.querySelectorAll('.ingredient-slot');
+
+    function checkIngredient() {
+        const val = ingInput.value.trim().toLowerCase();
+        if(!val) return;
+
+        let found = false;
+        slots.forEach(slot => {
+            // Check if slot matches input (partial match allowed) AND isn't revealed yet
+            if (slot.dataset.value.toLowerCase().includes(val) && !slot.classList.contains('revealed')) {
+                slot.classList.add('revealed'); 
+                found = true;
+            }
+        });
+
+        if(found) {
+            ingInput.value = ''; // Clear input on success
+            ingInput.classList.add('is-success');
+            setTimeout(() => ingInput.classList.remove('is-success'), 500);
+        } else {
+            ingInput.classList.add('is-danger');
+            setTimeout(() => ingInput.classList.remove('is-danger'), 500);
+        }
+    }
+    
+    // Check on "Enter" key
+    ingInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkIngredient();
+        }
+    });
+
+    // --- 2. GAME TIMER LOGIC ---
+    let timeLeft = 30; 
+    const timerElement = document.getElementById('timer');
+    const gameForm = document.getElementById('gameForm');
+    
+    const countdown = setInterval(() => {
+        timeLeft--;
+        timerElement.innerText = timeLeft;
+        
+        if(timeLeft <= 5) {
+            timerElement.style.color = "red";
+        }
+        
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            // Remove required attribute so form submits even if empty
+            const guessInput = document.querySelector('input[name="guess"]');
+            if(guessInput) guessInput.removeAttribute('required');
             
-            // Visual warning
-            if(timeLeft <= 5) {
-                timerElement.style.color = "red";
-                timerElement.style.transform = "scale(1.2)";
-            }
-
-            // Time's up
-            if (timeLeft <= 0) {
-                clearInterval(countdown);
-                // Submit form empty -> triggers "Wrong Answer" in backend
-                gameForm.submit();
-            }
-        }, 1000);
-    </script>
-
-</body>
-</html>
+            gameForm.submit();
+        }
+    }, 1000);
+</script>
+{% endblock %}

@@ -11,7 +11,7 @@
 
     <style>
         /* ==================================== */
-        /* Thème Dark / Néon (Copié de l'accueil) */
+        /* Thème Dark / Néon (Par défaut)       */
         /* ==================================== */
         :root {
             --primary-rose: #FF3399;
@@ -21,15 +21,36 @@
             --shadow-neon: rgba(255, 51, 153, 0.4);
             --accent-yellow: #FFD700;
             --text-light: #f0f0f0;
+            --input-bg: #0f0f1a;
+            --input-border: #333;
+            --input-text: white;
+            --bg-gradient: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+        }
+
+        /* ==================================== */
+        /* Thème Light (Activé via JS)          */
+        /* ==================================== */
+        [data-theme="light"] {
+            --primary-rose: #D4146F; /* Rose plus foncé pour contraste */
+            --secondary-rose: #FF3399;
+            --bg-dark: #f8f9fa;      /* Fond clair */
+            --card-dark: #ffffff;    /* Carte blanche */
+            --shadow-neon: rgba(0, 0, 0, 0.1); /* Ombre douce grise */
+            --text-light: #2c3e50;   /* Texte foncé */
+            --input-bg: #ffffff;
+            --input-border: #dbdbdb;
+            --input-text: #363636;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
         }
 
         body {
             background-color: var(--bg-dark);
-            background-image: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+            background-image: var(--bg-gradient);
             color: var(--text-light);
             font-family: 'Roboto', sans-serif;
             height: 100vh;
-            overflow: hidden; /* Pour éviter les scrollbars inutiles */
+            overflow: hidden; 
+            transition: all 0.3s ease; /* Transition douce pour le changement de thème */
         }
 
         .hero {
@@ -45,12 +66,13 @@
             padding: 3rem;
             max-width: 400px;
             width: 100%;
-            margin: auto; /* Centrage */
+            margin: auto;
+            transition: background-color 0.3s, box-shadow 0.3s;
         }
 
         .title-neon {
             font-family: 'Poppins', sans-serif;
-            color: white;
+            color: var(--text-light);
             font-weight: 800;
             text-transform: uppercase;
             margin-bottom: 2rem !important;
@@ -59,11 +81,11 @@
             color: var(--primary-rose);
         }
 
-        /* Champs de saisie (Input) Sombres */
+        /* Champs de saisie (Input) */
         .input {
-            background-color: #0f0f1a;
-            border: 1px solid #333;
-            color: white;
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--input-text);
             box-shadow: none;
             transition: all 0.3s ease;
         }
@@ -71,7 +93,6 @@
             border-color: var(--primary-rose);
             box-shadow: 0 0 8px var(--shadow-neon);
         }
-        /* UPDATED: Increased contrast for readability */
         .input::placeholder {
             color: #999; 
         }
@@ -107,15 +128,42 @@
             transition: color 0.3s;
         }
         .back-link:hover {
-            color: white;
+            color: var(--text-light);
         }
 
         .label {
-            color: #ddd; /* Texte des labels en clair */
+            color: var(--text-light);
+        }
+
+        /* --- Bouton Toggle Jour / Nuit --- */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--card-dark);
+            border: 1px solid var(--primary-rose);
+            color: var(--text-light);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            box-shadow: 0 0 10px var(--shadow-neon);
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
         }
     </style>
 </head>
 <body>
+    
+    <button class="theme-toggle" onclick="toggleTheme()" title="Changer de thème">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
 
     <section class="hero is-fullheight">
         <div class="hero-body">
@@ -159,6 +207,13 @@
                         </button>
                     </form>
 
+                    <div class="mt-4">
+                        <p class="is-size-7 mb-2" style="color: var(--text-light);">Pas encore de compte ?</p>
+                        <a href="{{ url_for('register') }}" class="button is-small is-ghost" style="color: var(--primary-rose); text-decoration: underline;">
+                            Créer un compte
+                        </a>
+                    </div>
+
                     <a href="/" class="back-link">
                         <i class="fas fa-arrow-left"></i> Retour à l'accueil
                     </a>
@@ -169,6 +224,7 @@
     </section>
 
     <script>
+        // 1. Gestion des notifications (Delete button)
         document.addEventListener('DOMContentLoaded', () => {
             (document.querySelectorAll('.notification .delete') || []).forEach(($delete) => {
                 const $notification = $delete.parentNode;
@@ -177,6 +233,33 @@
                 });
             });
         });
+
+        // 2. Gestion du Thème (Jour / Nuit) 
+        const icon = document.getElementById('theme-icon');
+        const html = document.documentElement;
+
+        // Charger la préférence sauvegardée
+        if (localStorage.getItem('theme') === 'light') {
+            html.setAttribute('data-theme', 'light');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+
+        function toggleTheme() {
+            if (html.getAttribute('data-theme') === 'light') {
+                // Switch to Dark
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            } else {
+                // Switch to Light
+                html.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
     </script>
 </body>
 </html>
