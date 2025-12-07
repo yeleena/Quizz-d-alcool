@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizz Alcoolique</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* --- MODE NUIT (Défaut) --- */
+            --bg-color: #0a0a14;
+            --text-color: #f0f0f0;
+            --card-bg: #1c1c2e;
+            --primary: #FF3399;
+            --border-color: rgba(255, 51, 153, 0.2);
+            --gradient: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+        }
+
+        /* --- MODE JOUR (Activé par JS) --- */
+        .light-mode {
+            --bg-color: #ffffff;
+            --text-color: #363636;
+            --card-bg: #f5f5f5;
+            --primary: #d90429;
+            --border-color: #dbdbdb;
+            --gradient: none;
+        }
+
+        /* Application */
+        body {
+            background-color: var(--bg-color) !important;
+            background-image: var(--gradient) !important;
+            color: var(--text-color) !important;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .box, .card, .footer, .navbar, .difficulty-block, .game-card {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color) !important;
+            border-color: var(--border-color) !important;
+            transition: background-color 0.5s ease;
+        }
+
+        .title, .subtitle, .label, .input, .select select {
+            color: var(--text-color) !important;
+        }
+        
+        strong { color: var(--primary) !important; }
+    </style>
+</head>
