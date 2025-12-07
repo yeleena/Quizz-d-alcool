@@ -71,8 +71,9 @@
             border-color: var(--primary-rose);
             box-shadow: 0 0 8px var(--shadow-neon);
         }
+        /* UPDATED: Increased contrast for readability */
         .input::placeholder {
-            color: #666;
+            color: #999; 
         }
 
         /* Icônes dans les champs */
@@ -131,11 +132,12 @@
                     {% endif %}
 
                     <form method="POST">
-                        
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                         <div class="field">
                             <label class="label has-text-left">Identifiant</label>
                             <div class="control has-icons-left">
-                                <input class="input is-medium" type="text" name="username" placeholder="Ex: Arthur" required>
+                                <input class="input is-medium" type="text" name="username" placeholder="Ex: Arthur" autocomplete="username" required>
                                 <span class="icon is-small is-left">
                                     <i class="fas fa-user"></i>
                                 </span>
@@ -145,7 +147,7 @@
                         <div class="field">
                             <label class="label has-text-left">Mot de passe</label>
                             <div class="control has-icons-left">
-                                <input class="input is-medium" type="password" name="password" placeholder="********" required>
+                                <input class="input is-medium" type="password" name="password" placeholder="********" autocomplete="current-password" required>
                                 <span class="icon is-small is-left">
                                     <i class="fas fa-lock"></i>
                                 </span>
