@@ -146,32 +146,72 @@ def game_over():
 
 @app.route('/save_score', methods=['POST'])
 def save_score():
-    """Saves the player's score and pseudo to the database."""
-    score = request.form.get('final_score')
-    pseudo = request.form.get('pseudo')
+    """
+    Saves the player's score to the database.
+    - If user is logged in: saves if it's a new personal high score.
+    - If not logged in: saves in "Arcade Session" using the provided pseudo.
+    """
+    final_score = int(request.form.get('final_score', 0))
+    pseudo = request.form.get('pseudo') # Utilisé uniquement en mode Arcade
 
     con = get_db_connection()
     cur = con.cursor()
-    try:
-        # Check if user exists, if not create them (Arcade style)
-        cur.execute("SELECT id FROM user WHERE nom_du_joueur = ?", (pseudo,))
-        row = cur.fetchone()
-        if row:
-            user_id = row['id']
-        else:
-            cur.execute("INSERT INTO user (nom_du_joueur) VALUES (?)", (pseudo,))
-            user_id = cur.lastrowid
 
-        # Insert Score
-        cur.execute(
-            "INSERT INTO tableau_des_scores (id_joueur, score, cocktail_a_deviner) VALUES (?, ?, ?)",
-            (user_id, score, 'ArcadeSession')
-        )
-        con.commit()
-        flash("Score enregistré !", "success")
+    user_id = session.get('user_id') # Peut être l'ID (int) ou le pseudo 'admin' (str)
+
+    try:
+        if isinstance(user_id, int):
+            # --- CAS 1: Utilisateur connecté (avec ID numérique) ---
+
+            # 1. Vérifier le meilleur score actuel de l'utilisateur
+            cur.execute(
+                "SELECT MAX(score) as best_score FROM tableau_des_scores WHERE id_joueur = ?",
+                (user_id,)
+            )
+            max_score_row = cur.fetchone()
+            current_best_score = max_score_row['best_score'] if max_score_row and max_score_row['best_score'] is not None else 0
+
+            # 2. Enregistrer uniquement si le score est un nouveau record
+            if final_score > current_best_score:
+                cur.execute(
+                    "INSERT INTO tableau_des_scores (id_joueur, score, cocktail_a_deviner) VALUES (?, ?, ?)",
+                    (user_id, final_score, 'LoggedSession') # Utilisez un marqueur différent si vous voulez
+                )
+                con.commit()
+                flash(f"Nouveau record personnel ({final_score} points) enregistré !", "success")
+            else:
+                flash(f"Score de {final_score} non enregistré. Votre record est de {current_best_score} points.", "info")
+
+        else:
+            # --- CAS 2: Mode Arcade / Utilisateur non connecté ---
+
+            # (Garder la logique existante pour l'enregistrement "Arcade Session" ou l'enlever)
+            if not pseudo:
+                flash("Veuillez entrer un pseudo pour enregistrer votre score.", "warning")
+                return redirect(url_for('game_over'))
+
+            # 1. Chercher ou Créer l'utilisateur "Arcade"
+            cur.execute("SELECT id FROM user WHERE nom_du_joueur = ?", (pseudo,))
+            row = cur.fetchone()
+            if row:
+                arcade_user_id = row['id']
+            else:
+                # Création d'un utilisateur sans mot de passe pour le mode arcade
+                cur.execute("INSERT INTO user (nom_du_joueur) VALUES (?)", (pseudo,))
+                arcade_user_id = cur.lastrowid
+
+            # 2. Enregistrer le score (pas de vérification de record pour le mode Arcade)
+            cur.execute(
+                "INSERT INTO tableau_des_scores (id_joueur, score, cocktail_a_deviner) VALUES (?, ?, ?)",
+                (arcade_user_id, final_score, 'ArcadeSession')
+            )
+            con.commit()
+            flash("Score enregistré en session Arcade !", "success")
+
     except sq.Error as e:
         con.rollback()
         print(f"DB Error: {e}")
+        flash("Erreur lors de l'enregistrement du score dans la base de données.", "danger")
     finally:
         con.close()
 
@@ -197,11 +237,19 @@ def login():
         con.close()
 
         if user:
-            # Add password check here if your DB has passwords
-            session['user_id'] = username
+            # ADMIN BACKDOOR, if you want to keep it simple:
+            if user['nom_du_joueur'] == 'admin':
+                session['user_id'] = user['nom_du_joueur'] # Pour l'admin, on garde le nom
+                session['is_admin'] = True
+                return redirect(url_for('index'))
+
+            # Utilisateur normal : on stocke l'ID NUMÉRIQUE
+            session['user_id'] = user['id'] # <-- On stocke l'ID
+            session['username'] = user['nom_du_joueur'] # On stocke le nom pour l'affichage
+            flash(f"Bienvenue, {user['nom_du_joueur']} !", "success")
             return redirect(url_for('index'))
         else:
-            flash('Utilisateur inconnu.', 'danger')
+            flash('Utilisateur inconnu ou mot de passe incorrect.', 'danger')
 
     return render_template('login.html')
 
@@ -248,10 +296,13 @@ def db():
     con.commit()
 
     query = """
-            SELECT user.nom_du_joueur, tableau_des_scores.score 
+            SELECT
+                user.nom_du_joueur,
+                tableau_des_scores.score,
+                tableau_des_scores.cocktail_a_deviner -- <--- J'AJOUTE CETTE COLONNE
             FROM tableau_des_scores
-            INNER JOIN user ON tableau_des_scores.id_joueur = user.id
-            ORDER BY tableau_des_scores.score DESC
+                     INNER JOIN user ON tableau_des_scores.id_joueur = user.id
+            ORDER BY tableau_des_scores.score DESC \
             """
     cur.execute(query)
     scores = cur.fetchall()
@@ -309,7 +360,19 @@ def jeu():
 
     # --------- CHOIX DU NIVEAU ---------
     if request.method == "POST" and "difficulty" in request.form:
+        #  SAUVEGARDER L'ÉTAT DE CONNEXION
+        user_id = session.get('user_id')
+        username = session.get('username')
+        is_admin = session.get('is_admin')
+
         session.clear()     # NOUVELLE PARTIE
+        #  RESTAURER L'ÉTAT DE CONNEXION
+        if user_id:
+            session['user_id'] = user_id
+        if username:
+            session['username'] = username
+        if is_admin:
+            session['is_admin'] = is_admin
         session["difficulty"] = request.form.get("difficulty", "easy")
 
     difficulty = session.get("difficulty", "easy")
@@ -352,14 +415,38 @@ def jeu():
     cocktails = session["cocktails"]
     index = session["index"]
 
+
     # --------- FIN DE JEU ---------
     if index >= len(cocktails):
         score = session.get("score", 0)
         total = len(cocktails)
+        bonnes_reponses = session.get("bonnes_reponses", 0)
+
+        # 1. SAUVEGARDER L'ÉTAT DE CONNEXION
+        user_id = session.get('user_id')
+        username = session.get('username')
+        is_admin = session.get('is_admin')
+
+        # 2. EFFACER TOUTES LES VARIABLES DE JEU
         session.clear()
-        return render_template("fin_jeu.html", score=score, total=total)
+
+        # 3. RESTAURER L'ÉTAT DE CONNEXION (S'il était connecté)
+        if user_id:
+            session['user_id'] = user_id
+        if username:
+            session['username'] = username
+        if is_admin:
+            session['is_admin'] = is_admin
+
+        # Vous pouvez également mettre les scores en session pour la route save_score
+        session['final_score'] = score
+
+        return render_template("fin_jeu.html", score=score, bonnes_reponses=bonnes_reponses, total=total)
+
+    # ... (Le reste de la fonction jeu() continue ici)
 
     current = cocktails[index]
+
 
     # --------- POST : réponse ---------
     if request.method == "POST" and "choix" in request.form:
@@ -426,16 +513,19 @@ def resultat():
         # Plus on répond vite, plus on gagne de points
         question_score = round(max_points * (time_remaining / max_time))
         session["score"] = session.get("score", 0) + question_score
+        #compteur de bonne réponse
+        session["bonnes_reponses"] = session.get("bonnes_reponses", 0) + 1
+
 
     return render_template(
-        "jeu_resultat.html",
-        choix=choix,
-        correct=correct,
-        question_score=question_score,
-        total_score=session.get("score", 0),
-        time_remaining=time_remaining,
-        is_timeout=is_timeout
-    )
+            "jeu_resultat.html",
+            choix=choix,
+            correct=correct,
+            question_score=question_score,
+            total_score=session.get("score", 0),
+            time_remaining=time_remaining,
+            is_timeout=is_timeout
+        )
 
 
 
@@ -446,4 +536,4 @@ def page_not_found(e):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, threaded=False)

@@ -118,7 +118,9 @@
                     
                     <div class="buttons">
                         {% if session.get('user_id') %}
-                            <span class="navbar-item mr-3">Hello, <strong>{{ session['user_id'] }}</strong></span>
+                            <span class="navbar-item mr-3">
+                                    Hello, <strong>{{ session.get('username', 'Invité') }}</strong>
+                                </span>
                             <a href="{{ url_for('logout') }}" class="button is-danger is-outlined is-small">
                                 <strong>Déconnexion</strong>
                             </a>
