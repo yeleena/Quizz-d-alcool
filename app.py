@@ -356,10 +356,12 @@ def jeu():
     if index >= len(cocktails):
         score = session.get("score", 0)
         total = len(cocktails)
+        bonnes_reponses = session.get("bonnes_reponses", 0)
         session.clear()
-        return render_template("fin_jeu.html", score=score, total=total)
+        return render_template("fin_jeu.html", score=score,bonnes_reponses=bonnes_reponses, total=total)
 
     current = cocktails[index]
+
 
     # --------- POST : réponse ---------
     if request.method == "POST" and "choix" in request.form:
@@ -426,16 +428,19 @@ def resultat():
         # Plus on répond vite, plus on gagne de points
         question_score = round(max_points * (time_remaining / max_time))
         session["score"] = session.get("score", 0) + question_score
+        #compteur de bonne réponse
+        session["bonnes_reponses"] = session.get("bonnes_reponses", 0) + 1
+
 
     return render_template(
-        "jeu_resultat.html",
-        choix=choix,
-        correct=correct,
-        question_score=question_score,
-        total_score=session.get("score", 0),
-        time_remaining=time_remaining,
-        is_timeout=is_timeout
-    )
+            "jeu_resultat.html",
+            choix=choix,
+            correct=correct,
+            question_score=question_score,
+            total_score=session.get("score", 0),
+            time_remaining=time_remaining,
+            is_timeout=is_timeout
+        )
 
 
 
