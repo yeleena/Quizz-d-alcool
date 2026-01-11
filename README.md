@@ -1,17 +1,27 @@
-# 🧪 Résultats du Test du Projet
+# Quiz d’alcool
 
-Ce dépôt contient le code source de l'application (Flask/Python) et le résultat des tests effectués.
+Projet universitaire réalisé en équipe.
 
-## Aperçu du Résultat
+## Objectif
+Développer une application web interactive permettant de tester les connaissances
+des utilisateurs à travers un quiz thématique, avec une interface simple et intuitive.
 
-La capture d'écran ci-dessous affiche le résultat de l'exécution d'un test spécifique (par exemple, le score Pylint ou l'affichage de l'application).
+## Fonctionnalités
+- Questionnaire interactif
+- Gestion des réponses utilisateur
+- Affichage du score final
+- Navigation fluide entre les questions
 
-![Résultat du test du code](resultat test/resultat.png)
+## Technologies utilisées
+- HTML
+- CSS
+- JavaScript
 
-## Structure du Dépôt
+## Compétences développées
+- Structuration d’un projet web
+- Manipulation du DOM en JavaScript
+- Gestion des événements utilisateur
+- Travail collaboratif avec Git
 
-La structure principale des dossiers est la suivante :
-
-* `static/`: Contient les fichiers statiques (CSS, JS, images, audio).
-* `templates/`: Contient les fichiers HTML (Jinja2) pour le rendu des pages.
-* `resultat test/`: **Dossier contenant l'image de résultat affichée ci-dessus.**
+## Contexte
+Projet réalisé dans le cadre d’un projet universitaire.
