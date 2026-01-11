@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Scores | Cocktail Game{% endblock %}
+
+{% block content %}
+<style>
+    /* Styles spécifiques au tableau de scores pour l'intégration dans base.html */
+    .title-neon {
+        font-family: 'Poppins', sans-serif;
+        color: var(--text-color); /* Utiliser la couleur du thème */
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2.5rem;
+    }
+    .title-neon span { color: var(--primary-rose); }
+
+    .scores-box {
+        background-color: var(--card-bg); /* Utiliser la variable de base.html */
+        border: 1px solid var(--border-color); /* Utiliser la variable de base.html */
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(255, 51, 153, 0.4);
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .table {
+        background-color: transparent;
+        color: var(--text-color);
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table th {
+        color: var(--primary-rose);
+        font-weight: 600;
+        border-bottom: 2px solid var(--primary-rose) !important;
+        vertical-align: middle;
+    }
+
+    .table td {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(255, 51, 153, 0.1);
+    }
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        color: var(--primary-rose);
+        margin-bottom: 1.5rem;
+        transition: color 0.3s;
+    }
+
+    .back-button:hover {
+        color: var(--secondary-rose);
+    }
+
+</style>
+
+<div class="container">
+    <h1 class="title-neon">Tableau des <span>scores</span></h1>
+
+    <div class="scores-box">
+        {% if scores %}
+        <div class="table-container">
+            <table class="table is-fullwidth is-hoverable">
+                <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Pseudo</th>
+                    <th>Score</th>
+                    <th>Cocktail Deviné</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for score in scores %}
+                <tr>
+                    <td><strong style="color: var(--accent-yellow);">{{ loop.index }}</strong></td>
+                    <td>{{ score.nom_du_joueur }}</td>
+                    <td>{{ score.score }} pts</td>
+                    <td>{{ score.cocktail_a_deviner }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="notification is-info is-light mt-5">
+            Aucun score n'a été enregistré pour le moment. Jouez pour être le premier !
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

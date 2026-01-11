@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Recherche - Cocktail Game{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    
+    <div class="has-text-centered mb-6">
+        <h1 class="title is-2" style="color: var(--primary-rose); text-shadow: 0 0 10px var(--shadow-neon);">
+            🍸 Recherche de Cocktails
+        </h1>
+        
+        <div class="box mx-auto" style="max-width: 600px; background-color: var(--card-bg); border: 1px solid var(--border-color);">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="field has-addons">
+                    <div class="control is-expanded">
+                        {{ form.name(class="input is-medium is-rounded", placeholder="Mojito, Margarita...", style="background-color: var(--bg-color); color: var(--text-color); border-color: var(--primary-rose);") }}
+                    </div>
+                    <div class="control">
+                        <button type="submit" class="button is-medium is-rounded" style="background-color: var(--accent-yellow); color: black; font-weight: bold;">
+                            <span class="icon is-small mr-1"><i class="fas fa-search"></i></span>
+                            Rechercher
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="notification is-danger is-light has-text-centered mx-auto" style="max-width: 600px;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if cocktails %}
+        <h2 class="subtitle is-4 has-text-centered mb-5" style="color: var(--text-color);">
+            {{ cocktails|length }} Résultat(s) trouvé(s)
+        </h2>
+
+        <div class="columns is-multiline">
+            {% for c in cocktails %}
+                <div class="column is-one-third-desktop is-half-tablet">
+                    <div class="card h-100" style="background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; height: 100%;">
+                        
+                        <div class="card-image">
+                            <figure class="image is-4by3">
+                                <img src="{{ c.strDrinkThumb }}" alt="{{ c.strDrink }}" style="border-top-left-radius: 12px; border-top-right-radius: 12px; object-fit: cover;">
+                            </figure>
+                        </div>
+
+                        <div class="card-content">
+                            <div class="media">
+                                <div class="media-content">
+                                    <p class="title is-4" style="color: var(--primary-rose);">{{ c.strDrink }}</p>
+                                    <p class="subtitle is-6" style="color: var(--accent-green);">{{ c.strCategory }}</p>
+                                </div>
+                            </div>
+
+                            <div class="content is-small" style="color: var(--text-color);">
+                                <p>
+                                    <span class="tag is-dark">{{ c.strAlcoholic }}</span>
+                                    <span class="tag is-dark">{{ c.strGlass }}</span>
+                                </p>
+                                <p style="opacity: 0.8; height: 80px; overflow-y: auto;">
+                                    <strong>Instructions:</strong><br>
+                                    {{ c.strInstructionsFR or c.strInstructions }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <div class="has-text-centered mt-6">
+        <a href="{{ url_for('index') }}" class="button is-text" style="color: var(--text-color);">
+            <i class="fas fa-arrow-left mr-2"></i> Retour à l'accueil
+        </a>
+    </div>
+
+</div>
+{% endblock %}

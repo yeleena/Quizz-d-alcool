@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Jeu | Cocktail Game{% endblock %}
+
+{% block content %}
+
+<div class="box has-text-centered">
+    <p class="has-text-weight-bold">🎯 Niveau : {{ difficulty }}</p>
+    <p>Question {{ index }} / {{ total_cocktails }}</p>
+</div>
+
+<div class="box has-text-centered">
+    <p id="timer-text">Temps restant : 20s</p>
+    <progress class="progress is-danger" id="timer-bar" value="20" max="20"></progress>
+</div>
+
+<h2 class="title has-text-centered">{{ cocktail.strDrink }}</h2>
+
+<div class="box has-text-centered">
+    <img src="{{ cocktail.strDrinkThumb }}" style="max-width:150px">
+
+    <p class="mt-3"><strong>Devine un ingrédient :</strong></p>
+
+    <!-- FORMULAIRE NORMAL -->
+    <form method="POST" id="answer-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="time_remaining" id="time_remaining">
+
+        <div class="buttons is-centered">
+            {% for p in propositions %}
+            <button type="button"
+                    class="button is-primary"
+                    onclick="submitAnswer('{{ p }}')">
+                {{ p }}
+            </button>
+            {% endfor %}
+        </div>
+    </form>
+
+    <!-- FORMULAIRE TIMEOUT -->
+    <form method="POST" id="timeout-form" style="display:none;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="choix" value="TIMEOUT">
+        <input type="hidden" name="time_remaining" value="0">
+    </form>
+</div>
+
+<!-- 🎵 AUDIO -->
+<audio id="sound-good" src="{{ url_for('static', filename='audio/win.mp3') }}"></audio>
+<audio id="sound-bad" src="{{ url_for('static', filename='audio/fail.mp3') }}"></audio>
+<audio id="sound-timeout" src="{{ url_for('static', filename='audio/timeout.mp3') }}"></audio>
+
+<script>
+    /* ----- TIMER ----- */
+    const difficulty = "{{ difficulty }}";
+    let totalTime = difficulty === "easy" ? 20 : (difficulty === "medium" ? 10 : 5);
+
+    let timeLeft = totalTime;
+    const timerText = document.getElementById("timer-text");
+    const timerBar = document.getElementById("timer-bar");
+    const timeInput = document.getElementById("time_remaining");
+    const timeoutForm = document.getElementById("timeout-form");
+    const form = document.getElementById("answer-form");
+
+    timerBar.max = totalTime;
+    timerBar.value = totalTime;
+    timeInput.value = totalTime;
+
+    const timerInterval = setInterval(() => {
+        timeLeft--;
+        timerText.textContent = `Temps restant : ${timeLeft}s`;
+        timerBar.value = timeLeft;
+        timeInput.value = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("sound-timeout").play();
+            setTimeout(() => timeoutForm.submit(), 300);
+        }
+    }, 1000);
+
+    /* ----- RÉPONSE ----- */
+    function submitAnswer(choice) {
+        clearInterval(timerInterval);
+
+        // Injecter le choix
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "choix";
+        input.value = choice;
+        form.appendChild(input);
+
+        const correct = "{{ correct }}";
+
+        if (choice === correct) {
+            document.getElementById("sound-good").play();
+        } else {
+            document.getElementById("sound-bad").play();
+        }
+
+        setTimeout(() => form.submit(), 300);
+    }
+</script>
+
+{% endblock %}

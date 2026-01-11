@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription | Cocktail Game</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-rose: #FF3399;
+            --secondary-rose: #FF70B8;
+            --bg-dark: #0a0a14;
+            --card-dark: #1c1c2e;
+            --shadow-neon: rgba(255, 51, 153, 0.4);
+            --text-light: #f0f0f0;
+            --input-bg: #0f0f1a;
+            --bg-gradient: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: var(--bg-gradient);
+            color: var(--text-light);
+            font-family: 'Roboto', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            background-color: var(--card-dark);
+            border: 1px solid rgba(255, 51, 153, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 0 20px var(--shadow-neon);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .title-neon {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .title-neon span { color: var(--primary-rose); }
+
+        .input {
+            background-color: var(--input-bg);
+            border: 1px solid #333;
+            color: white;
+        }
+        .input:focus {
+            border-color: var(--primary-rose);
+            box-shadow: 0 0 8px var(--shadow-neon);
+        }
+
+        .button.is-neon {
+            background-color: var(--primary-rose);
+            color: white;
+            border: none;
+            font-weight: 700;
+            margin-top: 1rem;
+            transition: 0.3s;
+        }
+        .button.is-neon:hover {
+            background-color: var(--secondary-rose);
+            box-shadow: 0 0 15px var(--shadow-neon);
+            transform: translateY(-2px);
+        }
+        
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <h2 class="title is-3 title-neon">Inscri<span>ption</span></h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="notification is-{{ category }} is-light is-small">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label class="label has-text-white">Identifiant</label>
+                <div class="control has-icons-left">
+                    <input class="input" type="text" name="username" placeholder="Choisissez un pseudo" required>
+                    <span class="icon is-small is-left"><i class="fas fa-user"></i></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label has-text-white">Mot de passe</label>
+                <div class="control has-icons-left">
+                    <input class="input" type="password" name="password" placeholder="********" required>
+                    <span class="icon is-small is-left"><i class="fas fa-lock"></i></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label has-text-white">Confirmer le mot de passe</label>
+                <div class="control has-icons-left">
+                    <input class="input" type="password" name="confirm_password" placeholder="********" required>
+                    <span class="icon is-small is-left"><i class="fas fa-check-circle"></i></span>
+                </div>
+            </div>
+
+            <button type="submit" class="button is-neon is-fullwidth">
+                Créer mon compte
+            </button>
+        </form>
+
+        <a href="{{ url_for('login') }}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Déjà un compte ? Se connecter
+        </a>
+    </div>
+
+</body>
+</html>

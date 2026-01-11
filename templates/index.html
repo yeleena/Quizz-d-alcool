@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Cocktail Game{% endblock %}
+
+{% block content %}
+<div class="columns is-vcentered is-variable is-8 mt-5">
+
+    <div class="column is-7">
+        <h1 class="title is-1" style="font-size: 5rem; font-family: 'Poppins', sans-serif;">
+            PLAY <br> With <span style="color: var(--primary-rose); text-shadow: 0 0 15px var(--primary-rose);">US</span>
+        </h1>
+        <p class="subtitle is-5 opacity-75">
+            Le casino de la mixologie. Relevez le défi des cocktails et testez vos connaissances.
+        </p>
+        <div class="buttons">
+            <a href="#game-setup" class="button is-large is-rounded" style="background-color: var(--accent-yellow); color: black; font-weight: bold;">
+                JOUER MAINTENANT <i class="fas fa-arrow-down ml-2"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="column is-5" id="game-setup">
+        <div class="box" style="background-color: var(--card-bg); border: 1px solid var(--border-color); box-shadow: 0 0 20px rgba(0,0,0,0.3);">
+
+            <h2 class="title is-4 has-text-centered mb-5" style="color: var(--secondary-rose);">
+                🎲 Choisir votre mode de jeu
+            </h2>
+
+            <!-- CHOIX DU MODE DE JEU -->
+            <div class="tabs is-centered is-toggle is-toggle-rounded">
+                <ul>
+                    <li class="is-active" data-tab="quiz">
+                        <a>
+                            <span class="icon is-small"><i class="fas fa-mouse-pointer"></i></span>
+                            <span>Quiz (Clics)</span>
+                        </a>
+                    </li>
+                    <li data-tab="typing">
+                        <a>
+                            <span class="icon is-small"><i class="fas fa-keyboard"></i></span>
+                            <span>Écriture</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- FORMULAIRE MODE QUIZ (Cliquer sur les réponses) -->
+            <div id="quiz-form" class="game-mode-form">
+                <p class="has-text-centered mb-4" style="color: var(--text-color);">
+                    🎯 Devinez l'ingrédient en cliquant sur la bonne réponse
+                </p>
+
+                <form action="{{ url_for('jeu') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="field">
+                        <label class="label" style="color: var(--text-color);">Niveau de difficulté</label>
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select name="difficulty" style="background-color: var(--bg-color); color: var(--text-color); border-color: var(--primary-rose);">
+                                    <option value="easy">Facile (20s - 4 choix - 5 cocktails)</option>
+                                    <option value="medium" selected>Moyen (10s - 4 choix - 10 cocktails)</option>
+                                    <option value="hard">Difficile (5s - 6 choix - 15 cocktails)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control mt-6">
+                        <button type="submit" class="button is-fullwidth is-large" style="background-color: var(--primary-rose); color: white; font-weight: 800; border: none; transition: transform 0.2s;">
+                            LANCER LE QUIZ 🎮
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FORMULAIRE MODE ÉCRITURE (Taper le nom du cocktail) -->
+            <div id="typing-form" class="game-mode-form" style="display: none;">
+                <p class="has-text-centered mb-4" style="color: var(--text-color);">
+                    ⌨️ Devinez le nom du cocktail en l'écrivant
+                </p>
+
+                <form action="{{ url_for('init_game') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="field">
+                        <label class="label" style="color: var(--text-color);">Thème de la soirée</label>
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select name="theme" style="background-color: var(--bg-color); color: var(--text-color); border-color: var(--primary-rose);">
+                                    <option value="random">🎲 Aléatoire (Tout)</option>
+                                    <option value="Cocktail">🍸 Classiques</option>
+                                    <option value="Ordinary_Drink">🥃 Boissons Ordinaires</option>
+                                    <option value="Punch / Party Drink">🎉 Party / Punch</option>
+                                    <option value="Shot">🔥 Shots</option>
+                                    <option value="Coffee / Tea">☕ Café / Thé</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" style="color: var(--text-color);">Niveau de difficulté</label>
+                        <div class="control">
+                            <div class="select is-fullwidth">
+                                <select name="difficulty" style="background-color: var(--bg-color); color: var(--text-color); border-color: var(--primary-rose);">
+                                    <option value="easy">Facile (Catégorie affichée)</option>
+                                    <option value="normal" selected>Moyenne (Nom caché)</option>
+                                    <option value="hard">Difficile (Image floue + caché)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field mt-4">
+                        <div class="control">
+                            <label class="checkbox" style="color: var(--text-color);">
+                                <input type="checkbox" name="sans_alcool" style="transform: scale(1.2); margin-right: 8px;">
+                                😇 Mode Sans Alcool (Softs uniquement)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="control mt-6">
+                        <button type="submit" class="button is-fullwidth is-large" style="background-color: var(--primary-rose); color: white; font-weight: 800; border: none; transition: transform 0.2s;">
+                            LANCER LA PARTIE 🎮
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <hr style="background-color: var(--border-color);">
+
+            <div class="has-text-centered">
+                <a href="{{ url_for('cocktails') }}" class="is-size-7 has-text-grey mr-3">Recherche</a>
+                <a href="{{ url_for('db') }}" class="is-size-7 has-text-grey">Scores</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Script pour basculer entre les deux modes de jeu
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabs = document.querySelectorAll('.tabs li');
+        const quizForm = document.getElementById('quiz-form');
+        const typingForm = document.getElementById('typing-form');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Retirer la classe active de tous les onglets
+                tabs.forEach(t => t.classList.remove('is-active'));
+
+                // Ajouter la classe active à l'onglet cliqué
+                this.classList.add('is-active');
+
+                // Afficher le bon formulaire
+                if (this.dataset.tab === 'quiz') {
+                    quizForm.style.display = 'block';
+                    typingForm.style.display = 'none';
+                } else {
+                    quizForm.style.display = 'none';
+                    typingForm.style.display = 'block';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

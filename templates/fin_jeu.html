@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Fin du jeu | Cocktail Game{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="box has-text-centered">
+
+        <h1 class="title">🎉 Bravo !</h1>
+        <p class="subtitle">Tu as terminé le quiz cocktails 🍹</p>
+
+        <hr>
+
+        <p class="is-size-3 has-text-white">
+            🏆 <strong>Score final :</strong>
+        </p>
+        <p class="is-size-1 has-text-weight-bold has-text-primary">
+            {{ score }} points
+        </p>
+
+        <hr>
+
+        <p class="is-size-4 has-text-white">
+            📊 <strong>Bonnes réponses :</strong>
+        </p>
+        <p class="is-size-2 has-text-weight-semibold has-text-info">
+            {{ bonnes_reponses }} / {{ total }}
+        </p>
+
+        {% if bonnes_reponses == total %}
+        <p class="tag is-success is-large mt-3">Parfait ! 🏆</p>
+        {% elif bonnes_reponses >= total / 2 %}
+        <p class="tag is-warning is-large mt-3">Très bien 👏</p>
+        {% else %}
+        <p class="tag is-danger is-large mt-3">Peut mieux faire 😅</p>
+        {% endif %}
+
+        <br><br>
+
+        <a href="{{ url_for('jeu') }}" class="button is-primary is-large">
+            🔄 Rejouer
+        </a>
+
+        <a href="{{ url_for('index') }}" class="button is-light is-large">
+            🏠 Accueil
+        </a>
+    </div>
+</div>
+{% endblock %}

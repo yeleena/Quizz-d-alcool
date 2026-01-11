@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizz Alcoolique</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Définition des variables de couleurs */
+        :root {
+            /* --- MODE NUIT (Défaut) --- */
+            --bg-color: #0a0a14;           /* Fond noir profond */
+            --text-color: #f0f0f0;         /* Texte blanc */
+            --card-bg: #1c1c2e;            /* Fond des boites */
+            --primary: #FF3399;            /* Rose Néon */
+            --border-color: rgba(255, 51, 153, 0.2);
+            --gradient: radial-gradient(circle at center, #1a1a3b 0%, #0a0a14 100%);
+        }
+
+        /* --- MODE JOUR (Activé via JS) --- */
+        .light-mode {
+            --bg-color: #ffffff;           /* Fond blanc */
+            --text-color: #363636;         /* Texte gris foncé */
+            --card-bg: #f5f5f5;            /* Fond des boites gris clair */
+            --primary: #d90429;            /* Rouge (plus lisible sur blanc) */
+            --border-color: #dbdbdb;
+            --gradient: none;              /* Pas de dégradé en mode jour */
+        }
+
+        /* Application des variables sur tout le site */
+        body {
+            background-color: var(--bg-color) !important;
+            background-image: var(--gradient) !important;
+            color: var(--text-color) !important;
+            transition: background-color 0.5s ease, color 0.5s ease; /* Animation fluide */
+            font-family: 'Roboto', sans-serif;
+        }
+
+        /* Force les éléments Bulma à suivre notre thème */
+        .box, .card, .footer, .navbar, .difficulty-block, .game-card {
+            background-color: var(--card-bg) !important;
+            color: var(--text-color) !important;
+            border-color: var(--border-color) !important;
+            transition: background-color 0.5s ease;
+        }
+
+        .title, .subtitle, .label, .input, .select select {
+            color: var(--text-color) !important;
+        }
+        
+        strong {
+            color: var(--primary) !important;
+        }
+    </style>
+</head>
